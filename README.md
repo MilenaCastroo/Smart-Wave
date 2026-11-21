@@ -1,45 +1,60 @@
-# Trabalho Prático: Desafio de Otimização Logística (Order Picking / SBPO)
+# Wave Order Picking (SBPO 2025): Trabalho de APA
 
-**Disciplina:** Análise e Projeto de Algoritmos
+Trabalho final da disciplina de Análise e Projeto de Algoritmos: resolver o Problema de Separação de Pedidos por Ondas (*Wave Order Picking Problem*) do desafio Mercado Livre / SBPO 2025. O enunciado completo está em [docs/ENUNCIADO.md](docs/ENUNCIADO.md).
 
-## 1. Visão Geral e Contexto
+**Prazo de entrega:** 26/11/2026.
 
-O objetivo deste trabalho é desenvolver e implementar algoritmos para resolver o **Problema de Separação de Pedidos por Ondas (*Wave Order Picking Problem*)**, baseado no desafio oficial promovido pelo Mercado Livre em parceria com o Simpósio Brasileiro de Pesquisa Operacional (SBPO 2025).
+## O problema
 
-Os grupos deverão modelar e resolver instâncias do problema, buscando maximizar a eficiência operacional respeitando todas as restrições logísticas de separação e capacidade.
+Escolher um subconjunto de pedidos (a *wave*) e um subconjunto de corredores do armazém para **maximizar unidades coletadas / nº de corredores visitados**, respeitando:
 
-- **Repositório oficial e documentação técnica:** [GitHub - mercadolibre/challenge-sbpo-2025](https://github.com/mercadolibre/challenge-sbpo-2025)
-- **Descrição detalhada do problema:** [pt_problem_description.pdf](https://github.com/mercadolibre/challenge-sbpo-2025/blob/master/docs/pt_problem_description.pdf)
-- **Valores de referência das instâncias:** [final_phase.pdf](https://github.com/mercadolibre/challenge-sbpo-2025/blob/master/results/final_phase.pdf) (e arquivo `best_objectives.csv` no repositório)
+- o total de unidades da wave entre `LB` e `UB`;
+- para cada item, a soma pedida pelos pedidos escolhidos não pode exceder o estoque somado dos corredores visitados.
 
-## 2. O Que Usar (Ferramentas e Regras)
+## Abordagem
 
-- **Linguagens e Solvers:** Permitido o uso de qualquer linguagem ou framework de programação (Java, Python, C++, etc.), bem como o uso de solvers de Programação Linear Inteira (ex.: CPLEX, Gurobi, OR-Tools, HiGHS) e/ou meta-heurísticas (ex.: GRASP, Simulated Annealing, Algoritmos Genéticos, Busca Local).
-- **Validação de Solução:** As soluções geradas devem ser válidas e respeitar estritamente o formato de saída do problema. Recomenda-se utilizar o script oficial de validação (`checker.py`) disponibilizado no repositório para assegurar a factibilidade da solução.
-- **Uso de IA:** O uso de ferramentas de Inteligência Artificial generativa (ChatGPT, Claude, Copilot, etc.) é livre para ideação, modelagem e codificação. Contudo, o grupo deve dominar e ser capaz de justificar os blocos essenciais de código e decisões matemáticas adotadas.
+As instâncias têm poucos corredores (até 483) e muitos pedidos (até 68 mil). Por isso, a busca é feita sobre os **corredores**, e os pedidos de cada conjunto de corredores são escolhidos por um preenchimento guloso (`wop/filling.py`). Sobre isso: heurística construtiva gulosa, busca local VND e a meta-heurística **ILS** (*Iterated Local Search*).
 
-## 3. Entregáveis e Apresentação
+## Estrutura
 
-A entrega final consiste no código-fonte, nos arquivos de solução das instâncias e em uma **apresentação síncrona de 5 minutos** por grupo, dividida rigidamente no seguinte formato:
+```
+.
+├── data/instances/{a,b,x}/   instâncias oficiais do desafio
+├── data/best_objectives.csv  valores de referência (melhores conhecidos)
+├── docs/ENUNCIADO.md         enunciado do trabalho
+├── tools/checker.py          checker OFICIAL (não modificar)
+├── wop/
+│   ├── instance.py           leitura da instância
+│   ├── solution.py           solução: objetivo, validação e escrita
+│   ├── filling.py            escolha de pedidos para corredores fixos
+│   └── solvers/              baseline, gulosa, busca local e ILS
+├── solutions/{a,b,x}/        soluções finais (entregável)
+├── results/                  tabelas geradas pelo evaluate.py
+├── tests/                    testes (pytest)
+├── solve.py                  roda um solver e grava as soluções
+└── evaluate.py               valida com o checker oficial e compara com as referências
+```
 
-- **Minutos 0:00 a 2:00 (2 min) — Entendimento do Problema:**
-  - Explicação clara do problema de otimização, função objetivo e principais restrições consideradas. Se possível, utilizando transições e elementos gráficos para facilitar a compreensão.
-- **Minutos 2:00 a 5:00 (3 min) — Abordagem e Resultados:**
-  - Apresentação da estratégia algorítmica utilizada (modelo exato, heurística, hibridização, etc.).
-  - Apresentação comparativa dos resultados obtidos frente aos valores ótimos/de referência oficiais do desafio.
+## Como rodar
 
-## 4. Critérios de Avaliação e Composição da Nota
+Requisito: Python 3.13 (ver [CONTRIBUTING.md](CONTRIBUTING.md) para preparar o ambiente).
 
-A avaliação será composta por duas frentes: **qualidade da solução computacional** e **apresentação**.
+```bash
+python solve.py --solver baseline --dataset a                        # todas as instâncias do dataset a
+python solve.py --solver ils --dataset b --instance instance_0003 -v # uma instância
+python solve.py --solver ils --dataset x --time-limit 60 --keep-best # só grava se for melhor
+python evaluate.py                                                   # checker oficial + comparação
+python -m pytest                                                     # testes
+```
 
-1. **Qualidade da Solução (Competitiva):**
-   - O grupo que obtiver o melhor resultado global (maior valor de função objetivo somado/normalizado nas instâncias avaliadas) receberá **nota 10** nesta parcela.
-   - Os demais grupos receberão notas normalizadas proporcionalmente ao desempenho em relação à melhor solução da turma:
+As soluções vão para `solutions/<dataset>/<instância>.txt`. O `evaluate.py` gera `results/resultados.csv` com a porcentagem da referência atingida por instância e a média por dataset. Para validar uma solução isolada: `python tools/checker.py data/instances/a/instance_0001.txt solutions/a/instance_0001.txt`.
 
-     Nota_solução = 10 × (Desempenho da Equipe / Melhor Desempenho da Turma)
+## Como contribuir
 
-   - Soluções infactíveis (que violem restrições do `checker.py`) receberão pontuação zero na respectiva instância.
-2. **Apresentação e Defesa Técnica:**
-   - Domínio conceitual na explicação do problema (2 min).
-   - Clareza e rigor técnico na exposição da estratégia e discussão crítica dos resultados (3 min).
-   - Capacidade de responder as eventuais perguntas da banca (Prof. Marcelo e Diogo).
+Fluxo de branches, padrão de commits, convenções de código e checklist de PR: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Referências
+
+- Repositório oficial: [mercadolibre/challenge-sbpo-2025](https://github.com/mercadolibre/challenge-sbpo-2025)
+- Descrição do problema: [pt_problem_description.pdf](https://github.com/mercadolibre/challenge-sbpo-2025/blob/master/docs/pt_problem_description.pdf)
+- Resultados da fase final: [final_phase.pdf](https://github.com/mercadolibre/challenge-sbpo-2025/blob/master/results/final_phase.pdf)
