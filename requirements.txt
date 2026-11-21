@@ -1,0 +1,2 @@
+numpy>=2.0   # usado pelo checker oficial
+pytest>=8.0  # testes
