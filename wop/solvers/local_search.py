@@ -190,8 +190,7 @@ class LocalSearchSolver(Solver):
         Returns:
             O ótimo local encontrado.
         """
-        filler = OrderFiller(inst)
         rng = random.Random(self.seed)
         deadline = time.perf_counter() + self.time_left()
-        start = construct(inst, filler, rng, alpha=0.0, deadline=deadline)
-        return improve(inst, filler, start, deadline)
+        start = construct(inst, OrderFiller(inst), rng, alpha=0.0, deadline=deadline)
+        return improve(inst, OrderFiller(inst), start, deadline)
