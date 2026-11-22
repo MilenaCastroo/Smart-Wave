@@ -64,39 +64,30 @@ def check_solution(instance_file: Path, solution_file: Path) -> tuple[bool, floa
     return feasible, objective
 
 
-def evaluate(datasets: list[str], solutions_dir: Path) -> list[dict]:
-    """Avalia todas as instâncias dos datasets pedidos.
+def summarize(rows: list[dict]) -> dict[str, dict]:
+    """Calcula estatísticas agregadas por dataset.
 
     Args:
-        datasets: datasets a avaliar.
-        solutions_dir: pasta com as soluções, organizada por dataset.
+        rows: linhas devolvidas por `evaluate`.
 
     Returns:
-        Uma linha por instância; sem solução ou infactível conta 0% da referência.
+        Dicionário {dataset: {"mean_pct": float, "sum_objective": float, "sum_reference": float, "count": int}}.
     """
-    reference = load_reference()
-    rows = []
+    summary: dict[str, dict] = {}
+    datasets = sorted({r["dataset"] for r in rows})
     for dataset in datasets:
-        for instance_file in sorted((INSTANCES_DIR / dataset).glob("*.txt")):
-            name = instance_file.stem
-            ref = reference[(dataset, name)]
-            solution_file = solutions_dir / dataset / f"{name}.txt"
-            if solution_file.exists():
-                feasible, objective = check_solution(instance_file, solution_file)
-                status = "sim" if feasible else "NÃO"
-            else:
-                status, objective = "sem solução", 0.0
-            rows.append(
-                {
-                    "dataset": dataset,
-                    "instance": name,
-                    "feasible": status,
-                    "objective": round(objective, 4),
-                    "reference": round(ref, 4),
-                    "pct_of_reference": round(100 * objective / ref, 2),
-                }
-            )
-    return rows
+        ds_rows = [r for r in rows if r["dataset"] == dataset]
+        count = len(ds_rows)
+        mean_pct = sum(r["pct_of_reference"] for r in ds_rows) / count if count else 0.0
+        sum_obj = sum(r["objective"] for r in ds_rows)
+        sum_ref = sum(r["reference"] for r in ds_rows)
+        summary[dataset] = {
+            "mean_pct": round(mean_pct, 2),
+            "sum_objective": round(sum_obj, 4),
+            "sum_reference": round(sum_ref, 4),
+            "count": count,
+        }
+    return summary
 
 
 def print_report(rows: list[dict], datasets: list[str]) -> None:
@@ -112,10 +103,17 @@ def print_report(rows: list[dict], datasets: list[str]) -> None:
             f"{r['dataset']}/{r['instance']:<15}{r['feasible']:>12}{r['objective']:>12}"
             f"{r['reference']:>12}{r['pct_of_reference']:>9}"
         )
-    print("\nMédia da % da referência por dataset (sem solução ou infactível conta 0):")
+
+        summary = summarize(rows)
+    print("\nResumo por dataset (sem solução ou infactível conta 0):")
     for dataset in datasets:
-        pcts = [r["pct_of_reference"] for r in rows if r["dataset"] == dataset]
-        print(f"  dataset {dataset}: {sum(pcts) / len(pcts):6.2f}%  ({len(pcts)} instâncias)")
+        if dataset in summary:
+            s = summary[dataset]
+            print(
+                f"  dataset {dataset}: média={s['mean_pct']:6.2f}%  "
+                f"soma_obj={s['sum_objective']:10.2f} / soma_ref={s['sum_reference']:10.2f}  "
+                f"({s['count']} instâncias)"
+            )
 
 
 def main() -> None:
