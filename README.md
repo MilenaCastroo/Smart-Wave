@@ -124,12 +124,10 @@ O trabalho é dividido em issues, uma por integrante, acompanhadas no quadro do 
 
 ## Membros do grupo
 
-<!-- Completar com o nome de todos os integrantes. -->
-
 | Nome | E-mail |
 | --- | --- |
 | Rafaela Pacheco Nunes | rafaelanunes.aluno@unipampa.edu.br |
 | Vitória Pereira Garcia | vitoriapg.aluno@unipampa.edu.br |
-| &nbsp; | &nbsp; |
-| &nbsp; | &nbsp; |
-| &nbsp; | &nbsp; |
+| Milena Castro Silva | milenacs2.aluno@unipampa.edu.br |
+| Graziela Espindola Bitencourt | grazielabitencourt.aluno@unipampa.edu.br |
+| Aira Namie Arima Coelho | airacoelho.aluno@unipampa.edu.br |
