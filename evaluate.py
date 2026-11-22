@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "tools"))
-from checker import WaveOrderPicking  # noqa: E402  (checker oficial, sem alterações)
+from checker import WaveOrderPicking  
 
 INSTANCES_DIR = ROOT / "data" / "instances"
 REFERENCE_FILE = ROOT / "data" / "best_objectives.csv"
@@ -64,6 +64,41 @@ def check_solution(instance_file: Path, solution_file: Path) -> tuple[bool, floa
     return feasible, objective
 
 
+def evaluate(datasets: list[str], solutions_dir: Path) -> list[dict]:
+    """Avalia todas as instâncias dos datasets pedidos.
+
+    Args:
+        datasets: datasets a avaliar.
+        solutions_dir: pasta com as soluções, organizada por dataset.
+
+    Returns:
+        Uma linha por instância; sem solução ou infactível conta 0% da referência.
+    """
+    reference = load_reference()
+    rows = []
+    for dataset in datasets:
+        for instance_file in sorted((INSTANCES_DIR / dataset).glob("*.txt")):
+            name = instance_file.stem
+            ref = reference[(dataset, name)]
+            solution_file = solutions_dir / dataset / f"{name}.txt"
+            if solution_file.exists():
+                feasible, objective = check_solution(instance_file, solution_file)
+                status = "sim" if feasible else "NÃO"
+            else:
+                status, objective = "sem solução", 0.0
+            rows.append(
+                {
+                    "dataset": dataset,
+                    "instance": name,
+                    "feasible": status,
+                    "objective": round(objective, 4),
+                    "reference": round(ref, 4),
+                    "pct_of_reference": round(100 * objective / ref, 2),
+                }
+            )
+    return rows
+
+
 def summarize(rows: list[dict]) -> dict[str, dict]:
     """Calcula estatísticas agregadas por dataset.
 
@@ -91,7 +126,7 @@ def summarize(rows: list[dict]) -> dict[str, dict]:
 
 
 def print_report(rows: list[dict], datasets: list[str]) -> None:
-    """Imprime a tabela por instância e a média da % da referência por dataset.
+    """Imprime a tabela por instância e o resumo por dataset.
 
     Args:
         rows: linhas devolvidas por `evaluate`.
@@ -104,7 +139,7 @@ def print_report(rows: list[dict], datasets: list[str]) -> None:
             f"{r['reference']:>12}{r['pct_of_reference']:>9}"
         )
 
-        summary = summarize(rows)
+    summary = summarize(rows)
     print("\nResumo por dataset (sem solução ou infactível conta 0):")
     for dataset in datasets:
         if dataset in summary:
