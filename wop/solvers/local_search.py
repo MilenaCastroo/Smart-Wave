@@ -22,7 +22,7 @@ from wop.solvers.greedy import construct
 MAX_CANDIDATES = 30
 """Máximo de corredores não visitados testados em cada troca ou adição."""
 
-BEST_IMPROVEMENT = False
+BEST_IMPROVEMENT = True
 """Se True, cada vizinhança escolhe o melhor vizinho; se False, o primeiro que melhora."""
 
 
