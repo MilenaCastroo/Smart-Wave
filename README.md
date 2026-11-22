@@ -129,7 +129,7 @@ O trabalho é dividido em issues, uma por integrante, acompanhadas no quadro do 
 | Nome | E-mail |
 | --- | --- |
 | Rafaela Pacheco Nunes | rafaelanunes.aluno@unipampa.edu.br |
-| &nbsp; | &nbsp; |
+| Vitória Pereira Garcia | vitoriapg.aluno@unipampa.edu.br |
 | &nbsp; | &nbsp; |
 | &nbsp; | &nbsp; |
 | &nbsp; | &nbsp; |
