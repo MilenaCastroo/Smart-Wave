@@ -1,60 +1,135 @@
-# Wave Order Picking (SBPO 2025): Trabalho de APA
+<h1 align="center">SmartWave</h1>
 
-Trabalho final da disciplina de Análise e Projeto de Algoritmos: resolver o Problema de Separação de Pedidos por Ondas (*Wave Order Picking Problem*) do desafio Mercado Livre / SBPO 2025. O enunciado completo está em [docs/ENUNCIADO.md](docs/ENUNCIADO.md).
+<p align="center">
+  <strong>Uma onda construída de forma inteligente.</strong><br>
+  Separação de pedidos por ondas (<em>Wave Order Picking</em>) do desafio Mercado Livre / SBPO 2025.
+</p>
 
-**Prazo de entrega:** 26/11/2026.
+<p align="center">
+  <a href=".python-version"><img src="https://img.shields.io/badge/Python-3.13-0E6BA8?style=for-the-badge&amp;logo=python&amp;logoColor=white&amp;labelColor=0A2342" alt="Python 3.13"></a>
+  <a href="requirements.txt"><img src="https://img.shields.io/badge/NumPy-2-0E6BA8?style=for-the-badge&amp;logo=numpy&amp;logoColor=white&amp;labelColor=0A2342" alt="NumPy 2"></a>
+  <a href="requirements.txt"><img src="https://img.shields.io/badge/pytest-8-0E6BA8?style=for-the-badge&amp;logo=pytest&amp;logoColor=white&amp;labelColor=0A2342" alt="pytest 8"></a>
+  <br>
+  <a href="https://github.com/mercadolibre/challenge-sbpo-2025"><img src="https://img.shields.io/badge/Desafio-SBPO_2025-0E6BA8?style=for-the-badge&amp;labelColor=0A2342" alt="Desafio SBPO 2025"></a>
+  <a href="#abordagem"><img src="https://img.shields.io/badge/Meta--heur%C3%ADstica-ILS-0E6BA8?style=for-the-badge&amp;labelColor=0A2342" alt="Meta-heurística ILS"></a>
+</p>
+
+<p align="center">
+  <a href="#sobre-o-projeto">Sobre</a> ·
+  <a href="#o-problema">O problema</a> ·
+  <a href="#abordagem">Abordagem</a> ·
+  <a href="#tecnologias">Tecnologias</a> ·
+  <a href="#como-executar">Como executar</a> ·
+  <a href="#documentação">Documentação</a> ·
+  <a href="#membros-do-grupo">Equipe</a>
+</p>
+
+## Sobre o projeto
+
+O SmartWave é o trabalho final da disciplina de Análise e Projeto de Algoritmos. O nome traduz a ideia central do projeto: montar uma onda (*wave*) de pedidos de forma inteligente, coletando o máximo de unidades com o mínimo de deslocamento pelo armazém.
+
+O problema vem do desafio promovido pelo Mercado Livre em parceria com o Simpósio Brasileiro de Pesquisa Operacional (SBPO 2025). A nota do trabalho combina a qualidade das soluções, comparada entre os grupos da turma e com os valores de referência oficiais, e uma apresentação de 5 minutos. O enunciado completo está em [docs/ENUNCIADO.md](docs/ENUNCIADO.md).
 
 ## O problema
 
-Escolher um subconjunto de pedidos (a *wave*) e um subconjunto de corredores do armazém para **maximizar unidades coletadas / nº de corredores visitados**, respeitando:
+Um armazém tem corredores com estoque de vários itens e recebe pedidos de clientes. Uma onda é um subconjunto de pedidos coletados juntos, visitando um subconjunto de corredores. O objetivo é **maximizar unidades coletadas / número de corredores visitados**, respeitando duas restrições:
 
-- o total de unidades da wave entre `LB` e `UB`;
-- para cada item, a soma pedida pelos pedidos escolhidos não pode exceder o estoque somado dos corredores visitados.
+- o total de unidades da onda fica entre os limites `LB` e `UB` da instância;
+- para cada item, a soma pedida pelos pedidos da onda não passa do estoque somado dos corredores visitados.
+
+Uma solução inválida vale zero na instância, por isso toda solução é conferida com o validador oficial (`tools/checker.py`). As 50 instâncias oficiais estão em três conjuntos: a (20 instâncias, até 12 mil pedidos), b (15, até 45 mil pedidos) e x (15, até 68 mil pedidos), sempre com no máximo 483 corredores.
 
 ## Abordagem
 
-As instâncias têm poucos corredores (até 483) e muitos pedidos (até 68 mil). Por isso, a busca é feita sobre os **corredores**, e os pedidos de cada conjunto de corredores são escolhidos por um preenchimento guloso (`wop/filling.py`). Sobre isso: heurística construtiva gulosa, busca local VND e a meta-heurística **ILS** (*Iterated Local Search*).
+Como há poucos corredores e muitos pedidos, a busca é feita sobre os **corredores**, e os pedidos de cada conjunto de corredores são escolhidos por um preenchimento guloso. Sobre essa base, o projeto é montado em camadas; cada camada já entrega soluções válidas sozinha.
 
-## Estrutura
+| Camada | Módulo | O que faz | Issue |
+| --- | --- | --- | --- |
+| Preenchimento de pedidos | [`wop/filling.py`](wop/filling.py) | Escolhe os pedidos para um conjunto fixo de corredores, de forma incremental | #1 |
+| Construtiva gulosa | [`wop/solvers/greedy.py`](wop/solvers/greedy.py) | Adiciona corredores pelo maior ganho e guarda a melhor razão vista; versão aleatorizada para o ILS | #2 |
+| Busca local VND | [`wop/solvers/local_search.py`](wop/solvers/local_search.py) | Remove, troca e adiciona corredores enquanto houver melhora | #3 |
+| ILS (*Iterated Local Search*) | [`wop/solvers/ils.py`](wop/solvers/ils.py) | Perturba a melhor solução, aplica a busca local e repete até o tempo acabar | #4 |
+| Comparação com PLI (opcional) | `wop/solvers/exact.py` | Método de Dinkelbach com HiGHS, para comparar com o ILS no mesmo tempo de execução | #6 |
+
+O tempo padrão é de 600 s por instância, o mesmo do desafio oficial. O professor confirmou que não há limite de tempo; rodadas mais longas são permitidas, desde que se registre o tempo usado em cada resultado.
+
+## Base implementada
+
+A leitura de instâncias ([`wop/instance.py`](wop/instance.py)), a representação, validação e escrita de soluções ([`wop/solution.py`](wop/solution.py)), o preenchimento incremental de pedidos e a construtiva gulosa estão prontos e testados. A busca local e o ILS estão em desenvolvimento nas issues #3 e #4. A pasta [`solutions/`](solutions/) já tem uma solução válida para cada uma das 50 instâncias, que as próximas camadas substituem sempre que encontram uma melhor.
+
+## Tecnologias
+
+| Parte | Tecnologias | Uso no projeto |
+| --- | --- | --- |
+| Linguagem | **Python 3.13** | Todo o código, com a versão padronizada em [.python-version](.python-version). |
+| Validação oficial | **NumPy 2** e **checker.py** | O validador oficial do desafio, sem alterações, usado pelo [`evaluate.py`](evaluate.py). |
+| Testes | **pytest 8** | Testes automáticos em [`tests/`](tests/), com instâncias pequenas e resultados conhecidos. |
+| Dados | Instâncias e referências oficiais | Os 3 conjuntos em [`data/instances/`](data/instances/) e os melhores valores conhecidos em [`data/best_objectives.csv`](data/best_objectives.csv). |
+
+As dependências estão em [requirements.txt](requirements.txt). As issues de apresentação (#5) e de PLI (#6 e #7) acrescentam `matplotlib` e `highspy` quando forem feitas.
+
+## Como executar
+
+É necessário ter Python 3.13. Execute os comandos a partir da raiz do repositório.
+
+```sh
+python -m venv .venv
+.venv\Scripts\activate            # Windows; no Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+python -m pytest                  # todos os testes devem passar
+```
+
+| Comando | O que faz | Saída |
+| --- | --- | --- |
+| `python solve.py --solver greedy --dataset a` | Resolve todas as instâncias de um conjunto (`a`, `b` ou `x`) | `solutions/<conjunto>/<instância>.txt` |
+| `python solve.py --solver greedy --dataset b --instance instance_0003 -v` | Resolve uma instância, mostrando o progresso | Um arquivo de solução |
+| `python solve.py --solver greedy --dataset x --time-limit 60 --keep-best` | Grava só se a nova solução for válida e melhor que a existente | Soluções atualizadas |
+| `python evaluate.py` | Valida todas as soluções com o checker oficial e compara com as referências | [`results/resultados.csv`](results/resultados.csv) e resumo por conjunto |
+| `python tools/checker.py data/instances/a/instance_0001.txt solutions/a/instance_0001.txt` | Valida uma solução isolada com o checker oficial | Validade e valor do objetivo |
+
+Os solvers disponíveis são `baseline` (só para testar o fluxo), `greedy`, `local_search` e `ils`. Durante o desenvolvimento, use `--time-limit` baixo (30 a 60 s) e uma pasta `--out` temporária, porque 600 s nas 50 instâncias levam cerca de 8 h.
+
+### Estrutura do repositório
 
 ```
 .
 ├── data/instances/{a,b,x}/   instâncias oficiais do desafio
 ├── data/best_objectives.csv  valores de referência (melhores conhecidos)
 ├── docs/ENUNCIADO.md         enunciado do trabalho
-├── tools/checker.py          checker OFICIAL (não modificar)
+├── tools/checker.py          checker oficial (não modificar)
 ├── wop/
 │   ├── instance.py           leitura da instância
 │   ├── solution.py           solução: objetivo, validação e escrita
 │   ├── filling.py            escolha de pedidos para corredores fixos
 │   └── solvers/              baseline, gulosa, busca local e ILS
-├── solutions/{a,b,x}/        soluções finais (entregável)
+├── solutions/{a,b,x}/        soluções entregues
 ├── results/                  tabelas geradas pelo evaluate.py
 ├── tests/                    testes (pytest)
 ├── solve.py                  roda um solver e grava as soluções
 └── evaluate.py               valida com o checker oficial e compara com as referências
 ```
 
-## Como rodar
-
-Requisito: Python 3.13 (ver [CONTRIBUTING.md](CONTRIBUTING.md) para preparar o ambiente).
-
-```bash
-python solve.py --solver baseline --dataset a                        # todas as instâncias do dataset a
-python solve.py --solver ils --dataset b --instance instance_0003 -v # uma instância
-python solve.py --solver ils --dataset x --time-limit 60 --keep-best # só grava se for melhor
-python evaluate.py                                                   # checker oficial + comparação
-python -m pytest                                                     # testes
-```
-
-As soluções vão para `solutions/<dataset>/<instância>.txt`. O `evaluate.py` gera `results/resultados.csv` com a porcentagem da referência atingida por instância e a média por dataset. Para validar uma solução isolada: `python tools/checker.py data/instances/a/instance_0001.txt solutions/a/instance_0001.txt`.
-
 ## Como contribuir
 
-Fluxo de branches, padrão de commits, convenções de código e checklist de PR: [CONTRIBUTING.md](CONTRIBUTING.md).
+O trabalho é dividido em issues, uma por integrante, acompanhadas no quadro do projeto. Cada pessoa trabalha na sua branch e abre PR para `development`; a `main` recebe a versão final. Padrão de commits, convenções de código e checklist de PR estão no [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Referências
+## Documentação
 
-- Repositório oficial: [mercadolibre/challenge-sbpo-2025](https://github.com/mercadolibre/challenge-sbpo-2025)
-- Descrição do problema: [pt_problem_description.pdf](https://github.com/mercadolibre/challenge-sbpo-2025/blob/master/docs/pt_problem_description.pdf)
-- Resultados da fase final: [final_phase.pdf](https://github.com/mercadolibre/challenge-sbpo-2025/blob/master/results/final_phase.pdf)
+- [Enunciado do trabalho](docs/ENUNCIADO.md)
+- [Guia de contribuição](CONTRIBUTING.md)
+- [Instruções para o Claude Code](CLAUDE.md)
+- [Repositório oficial do desafio](https://github.com/mercadolibre/challenge-sbpo-2025)
+- [Descrição do problema (PDF oficial)](https://github.com/mercadolibre/challenge-sbpo-2025/blob/master/docs/pt_problem_description.pdf)
+- [Resultados da fase final do desafio (PDF oficial)](https://github.com/mercadolibre/challenge-sbpo-2025/blob/master/results/final_phase.pdf)
+
+## Membros do grupo
+
+<!-- Completar com o nome de todos os integrantes. -->
+
+| Nome | E-mail |
+| --- | --- |
+| Rafaela Pacheco Nunes | rafaelanunes.aluno@unipampa.edu.br |
+| &nbsp; | &nbsp; |
+| &nbsp; | &nbsp; |
+| &nbsp; | &nbsp; |
+| &nbsp; | &nbsp; |

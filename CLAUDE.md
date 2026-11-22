@@ -6,7 +6,7 @@ Convenções do grupo (commits, branches, docstrings, SOLID, YAGNI, textos): @CO
 
 ## Abordagem decidida
 
-Meta-heurística sobre os corredores (poucos, até 483) com preenchimento guloso de pedidos (muitos, até 68 mil): `OrderFiller` escolhe os pedidos para um conjunto de corredores; a gulosa constrói; a busca local VND (remover, trocar, adicionar corredor) melhora; o ILS (perturbação + busca local) é o solver final. PLI/Dinkelbach é melhoria opcional, fora das 5 issues principais. Não proponha outra abordagem sem pedido explícito.
+Meta-heurística sobre os corredores (poucos, até 483) com preenchimento guloso de pedidos (muitos, até 68 mil): `OrderFiller` escolhe os pedidos para um conjunto de corredores; a gulosa constrói; a busca local VND (remover, trocar, adicionar corredor) melhora; o ILS (perturbação + busca local) é o solver final. PLI/Dinkelbach é melhoria opcional (issue #6), fora das 5 issues principais, usada para comparar com o ILS no mesmo tempo de execução. Não proponha outra abordagem sem pedido explícito.
 
 ## Comandos
 
@@ -15,7 +15,7 @@ Meta-heurística sobre os corredores (poucos, até 483) com preenchimento guloso
 - Avaliar com o checker oficial: `python evaluate.py [--dataset a]` (gera `results/resultados.csv`)
 - Checar uma solução: `python tools/checker.py data/instances/a/instance_0001.txt solutions/a/instance_0001.txt`
 
-Durante o desenvolvimento use `--time-limit` baixo (30 a 60 s) e uma pasta `--out` temporária; 600 s nas 50 instâncias levam cerca de 8 h.
+Durante o desenvolvimento use `--time-limit` baixo (30 a 60 s) e uma pasta `--out` temporária; 600 s nas 50 instâncias levam cerca de 8 h. O professor confirmou que não há limite de tempo (o programa só precisa terminar): 600 s é o padrão do grupo, e rodadas mais longas com `--keep-best` são permitidas, desde que se registre o tempo usado em cada resultado.
 
 ## Arquitetura
 
