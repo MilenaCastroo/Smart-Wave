@@ -11,12 +11,6 @@ from wop.filling import OrderFiller
 
 
 @pytest.fixture
-def tiny(tiny_path) -> Instance:
-    """Instância a/instance_0020 (5 pedidos, 5 corredores, LB=5, UB=12)."""
-    return Instance.from_file(tiny_path)
-
-
-@pytest.fixture
 def small() -> Instance:
     """Instância a/instance_0005 (161 corredores), usada nos testes com sorteio."""
     return Instance.from_file(ROOT / "data" / "instances" / "a" / "instance_0005.txt")

@@ -5,16 +5,11 @@ import time
 import pytest
 
 from conftest import ROOT
-from wop import Instance
+from wop import Instance, Solution
 from wop.filling import OrderFiller
 from wop.solvers.local_search import improve
 
 SMALL_INSTANCES = ["instance_0001", "instance_0002", "instance_0003", "instance_0004"]
-
-@pytest.fixture
-def tiny(tiny_path) -> Instance:
-    """Instância a/instance_0020 (5 pedidos, 5 corredores, LB=5, UB=12)."""
-    return Instance.from_file(tiny_path)
 
 
 def test_improve_reaches_reference_on_tiny(tiny):
@@ -28,7 +23,8 @@ def test_improve_reaches_reference_on_tiny(tiny):
     assert result.is_feasible(tiny)
     assert result.objective(tiny) == 5.0
 
-def start_from_all_aisles(name: str) -> tuple[Instance, OrderFiller, "Solution"]:
+
+def start_from_all_aisles(name: str) -> tuple[Instance, OrderFiller, Solution]:
     """Carrega uma instância do dataset a e monta a solução de partida com todos os corredores.
 
     Args:
