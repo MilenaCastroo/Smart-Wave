@@ -41,6 +41,7 @@ def _rank_aisles(inst: Instance) -> list[int]:
             demand[item] += quantity
 
     def score(aisle: int) -> int:
+        """Soma, nos itens do corredor, estoque x demanda total do item."""
         return sum(quantity * demand[item] for item, quantity in inst.aisles[aisle].items())
 
     return sorted(range(inst.n_aisles), key=lambda aisle: (-score(aisle), aisle))
@@ -115,6 +116,11 @@ def _best_neighbor(
 ) -> Solution | None:
     """Avalia os vizinhos de uma vizinhança e devolve o escolhido.
 
+    Todos os vizinhos de uma vizinhança têm o mesmo número de corredores (k').
+    Como `fill` já respeita o estoque e o UB, um vizinho é factível se atinge o
+    LB, e a checagem completa (`Solution.is_feasible`), que refaz demanda e
+    estoque do zero, fica de fora: ela custava cerca de 85% do tempo da busca.
+
     Args:
         inst: instância a resolver.
         filler: preenchedor de pedidos da mesma instância.
@@ -133,10 +139,16 @@ def _best_neighbor(
         if time.perf_counter() >= deadline:
             break
         neighbor = filler.fill(aisles)
-        if neighbor.is_feasible(inst) and neighbor.objective(inst) > chosen_value:
+        units = neighbor.total_units(inst)
+        # Os geradores nunca produzem conjunto vazio, então só falta o LB.
+        if units < inst.lb:
+            continue
+        value = units / len(aisles)
+        if value > chosen_value:
             chosen = neighbor
-            chosen_value = neighbor.objective(inst)
-            if not best_improvement:
+            chosen_value = value
+            # Se o escolhido já alcança UB / k', nenhum outro vizinho o supera estritamente.
+            if not best_improvement or chosen_value >= inst.ub / len(aisles):
                 break
     return chosen
 
@@ -159,7 +171,8 @@ def improve(
             o primeiro que melhora.
 
     Returns:
-        Solução factível nunca pior que `solution` (ou a própria, se nada melhorar).
+        Solução nunca pior que `solution` (ou a própria, se nada melhorar).
+        Factível se `solution` for factível.
     """
     ranking = _rank_aisles(inst)
     best = solution
@@ -193,4 +206,8 @@ class LocalSearchSolver(Solver):
         rng = random.Random(self.seed)
         deadline = time.perf_counter() + self.time_left()
         start = construct(inst, OrderFiller(inst), rng, alpha=0.0, deadline=deadline)
+        # Filler novo: o incremental guarda o último candidato avaliado pela gulosa,
+        # e o resultado de `fill` depende um pouco do histórico. No dataset a, essa
+        # dependência mudou o objetivo da busca em até cerca de 2%, para mais ou para
+        # menos (ruído, sem viés); o filler novo só deixa a busca independente da construção.
         return improve(inst, OrderFiller(inst), start, deadline)

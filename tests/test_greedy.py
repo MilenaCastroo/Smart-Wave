@@ -12,12 +12,6 @@ from wop.solvers.baseline import BaselineSolver
 from wop.solvers.greedy import GreedySolver, construct
 
 
-@pytest.fixture
-def tiny(tiny_path) -> Instance:
-    """Instância pequena com objetivo de referência igual a 5,0."""
-    return Instance.from_file(tiny_path)
-
-
 def small_instance(number: int) -> Instance:
     """Lê uma das quatro primeiras instâncias do dataset a."""
     path = ROOT / "data" / "instances" / "a" / f"instance_{number:04d}.txt"
