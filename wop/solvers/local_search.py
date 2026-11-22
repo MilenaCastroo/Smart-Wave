@@ -15,9 +15,10 @@ from wop.filling import OrderFiller
 from wop.instance import Instance
 from wop.solution import Solution
 from wop.solvers.base import Solver
+from wop.solvers.baseline import BaselineSolver
 
-MAX_SWAP_CANDIDATES = 30
-"""Máximo de corredores não visitados testados como substitutos em cada troca."""
+MAX_CANDIDATES = 30
+"""Máximo de corredores não visitados testados em cada troca ou adição."""
 
 
 def _remove_aisle(inst: Instance, filler: OrderFiller, solution: Solution, deadline: float) -> Solution | None:
@@ -86,7 +87,7 @@ def _swap_aisle(
     # Poda: a troca mantém k corredores, então o objetivo nunca passa de UB / k.
     if inst.ub / len(solution.aisles) <= current:
         return None
-    candidates = [a for a in ranking if a not in solution.aisles][:MAX_SWAP_CANDIDATES]
+    candidates = [a for a in ranking if a not in solution.aisles][:MAX_CANDIDATES]
     for leaving in sorted(solution.aisles):
         for entering in candidates:
             if time.perf_counter() >= deadline:
@@ -94,6 +95,35 @@ def _swap_aisle(
             neighbor = filler.fill((solution.aisles - {leaving}) | {entering})
             if neighbor.is_feasible(inst) and neighbor.objective(inst) > current:
                 return neighbor
+    return None
+
+def _add_aisle(
+    inst: Instance, filler: OrderFiller, solution: Solution, ranking: list[int], deadline: float
+) -> Solution | None:
+    """Vizinhança de adição: inclui um corredor não visitado.
+
+    Args:
+        inst: instância a resolver.
+        filler: preenchedor de pedidos da mesma instância.
+        solution: solução atual.
+        ranking: corredores ordenados por `_rank_aisles`.
+        deadline: instante (`time.perf_counter()`) em que a busca deve parar.
+
+    Returns:
+        Primeiro vizinho factível com objetivo estritamente maior, ou None se
+        nenhum melhorar ou se o prazo acabou.
+    """
+    current = solution.objective(inst)
+    # Poda: com k + 1 corredores o objetivo nunca passa de UB / (k + 1).
+    if inst.ub / (len(solution.aisles) + 1) <= current:
+        return None
+    candidates = [a for a in ranking if a not in solution.aisles][:MAX_CANDIDATES]
+    for entering in candidates:
+        if time.perf_counter() >= deadline:
+            return None
+        neighbor = filler.fill(solution.aisles | {entering})
+        if neighbor.is_feasible(inst) and neighbor.objective(inst) > current:
+            return neighbor
     return None
 
 def improve(inst: Instance, filler: OrderFiller, solution: Solution, deadline: float) -> Solution:
@@ -115,6 +145,8 @@ def improve(inst: Instance, filler: OrderFiller, solution: Solution, deadline: f
         if neighbor is None:
             neighbor = _swap_aisle(inst, filler, best, ranking, deadline)
         if neighbor is None:
+            neighbor = _add_aisle(inst, filler, best, ranking, deadline)
+        if neighbor is None:
             break
         best = neighbor
     return best
@@ -134,4 +166,8 @@ class LocalSearchSolver(Solver):
         Returns:
             O ótimo local encontrado.
         """
-        raise NotImplementedError("Busca local ainda não implementada")
+        filler = OrderFiller(inst)
+        # Enquanto a gulosa (issue #2) não estiver em development, parte do baseline.
+        start = BaselineSolver().solve(inst)
+        deadline = time.perf_counter() + self.time_left()
+        return improve(inst, filler, start, deadline)
