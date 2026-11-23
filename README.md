@@ -90,6 +90,8 @@ python -m pytest                  # todos os testes devem passar
 
 Os solvers disponíveis são `baseline` (só para testar o fluxo), `greedy`, `local_search` e `ils`. Durante o desenvolvimento, use `--time-limit` baixo (30 a 60 s) e uma pasta `--out` temporária, porque 600 s nas 50 instâncias levam cerca de 8 h.
 
+**Registro do tempo.** Como não há limite de tempo, a apresentação precisa dizer qual tempo gerou cada resultado. Por isso, toda solução gravada pelo `solve.py` ganha uma linha em `tempos.csv`, na pasta de saída (`solutions/tempos.csv` por padrão), com solver, semente, limite de tempo, tempo usado e objetivo. Há uma linha por instância, sempre a da execução que gerou a solução que está na pasta: se uma rodada com `--keep-best` não melhora, a linha antiga fica. Em conflito de merge nesse arquivo, fique com a linha da solução que foi mantida.
+
 ### Estrutura do repositório
 
 ```
@@ -104,6 +106,7 @@ Os solvers disponíveis são `baseline` (só para testar o fluxo), `greedy`, `lo
 │   ├── filling.py            escolha de pedidos para corredores fixos
 │   └── solvers/              baseline, gulosa, busca local e ILS
 ├── solutions/{a,b,x}/        soluções entregues
+├── solutions/tempos.csv      execução (solver, semente, tempo) que gerou cada solução
 ├── results/                  tabelas geradas pelo evaluate.py
 ├── tests/                    testes (pytest)
 ├── solve.py                  roda um solver e grava as soluções
