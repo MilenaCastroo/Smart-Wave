@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "tools"))
-from checker import WaveOrderPicking  # noqa: E402  (checker oficial, sem alterações)
+from checker import WaveOrderPicking  
 
 INSTANCES_DIR = ROOT / "data" / "instances"
 REFERENCE_FILE = ROOT / "data" / "best_objectives.csv"
@@ -99,8 +99,34 @@ def evaluate(datasets: list[str], solutions_dir: Path) -> list[dict]:
     return rows
 
 
+def summarize(rows: list[dict]) -> dict[str, dict]:
+    """Calcula estatísticas agregadas por dataset.
+
+    Args:
+        rows: linhas devolvidas por `evaluate`.
+
+    Returns:
+        Dicionário {dataset: {"mean_pct": float, "sum_objective": float, "sum_reference": float, "count": int}}.
+    """
+    summary: dict[str, dict] = {}
+    datasets = sorted({r["dataset"] for r in rows})
+    for dataset in datasets:
+        ds_rows = [r for r in rows if r["dataset"] == dataset]
+        count = len(ds_rows)
+        mean_pct = sum(r["pct_of_reference"] for r in ds_rows) / count if count else 0.0
+        sum_obj = sum(r["objective"] for r in ds_rows)
+        sum_ref = sum(r["reference"] for r in ds_rows)
+        summary[dataset] = {
+            "mean_pct": round(mean_pct, 2),
+            "sum_objective": round(sum_obj, 4),
+            "sum_reference": round(sum_ref, 4),
+            "count": count,
+        }
+    return summary
+
+
 def print_report(rows: list[dict], datasets: list[str]) -> None:
-    """Imprime a tabela por instância e a média da % da referência por dataset.
+    """Imprime a tabela por instância e o resumo por dataset.
 
     Args:
         rows: linhas devolvidas por `evaluate`.
@@ -112,10 +138,17 @@ def print_report(rows: list[dict], datasets: list[str]) -> None:
             f"{r['dataset']}/{r['instance']:<15}{r['feasible']:>12}{r['objective']:>12}"
             f"{r['reference']:>12}{r['pct_of_reference']:>9}"
         )
-    print("\nMédia da % da referência por dataset (sem solução ou infactível conta 0):")
+
+    summary = summarize(rows)
+    print("\nResumo por dataset (sem solução ou infactível conta 0):")
     for dataset in datasets:
-        pcts = [r["pct_of_reference"] for r in rows if r["dataset"] == dataset]
-        print(f"  dataset {dataset}: {sum(pcts) / len(pcts):6.2f}%  ({len(pcts)} instâncias)")
+        if dataset in summary:
+            s = summary[dataset]
+            print(
+                f"  dataset {dataset}: média={s['mean_pct']:6.2f}%  "
+                f"soma_obj={s['sum_objective']:10.2f} / soma_ref={s['sum_reference']:10.2f}  "
+                f"({s['count']} instâncias)"
+            )
 
 
 def main() -> None:

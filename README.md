@@ -86,6 +86,7 @@ python -m pytest                  # todos os testes devem passar
 | `python solve.py --solver greedy --dataset x --time-limit 60 --keep-best` | Grava só se a nova solução for válida e melhor que a existente | Soluções atualizadas |
 | `python evaluate.py` | Valida todas as soluções com o checker oficial e compara com as referências | [`results/resultados.csv`](results/resultados.csv) e resumo por conjunto |
 | `python tools/checker.py data/instances/a/instance_0001.txt solutions/a/instance_0001.txt` | Valida uma solução isolada com o checker oficial | Validade e valor do objetivo |
+| `python calibrate_ils.py` | Calibra os parâmetros do ILS (`strength` e `accept_equal`) em 23 instâncias | Tabela comparativa no terminal |
 
 Os solvers disponíveis são `baseline` (só para testar o fluxo), `greedy`, `local_search` e `ils`. Durante o desenvolvimento, use `--time-limit` baixo (30 a 60 s) e uma pasta `--out` temporária, porque 600 s nas 50 instâncias levam cerca de 8 h.
 
@@ -106,6 +107,7 @@ Os solvers disponíveis são `baseline` (só para testar o fluxo), `greedy`, `lo
 ├── results/                  tabelas geradas pelo evaluate.py
 ├── tests/                    testes (pytest)
 ├── solve.py                  roda um solver e grava as soluções
+├── calibrate_ils.py          calibra os parâmetros do ILS
 └── evaluate.py               valida com o checker oficial e compara com as referências
 ```
 
