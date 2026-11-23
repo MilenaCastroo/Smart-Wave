@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "tools"))
-from checker import WaveOrderPicking  
+from checker import WaveOrderPicking  # noqa: E402  (checker oficial, sem alterações)
 
 INSTANCES_DIR = ROOT / "data" / "instances"
 REFERENCE_FILE = ROOT / "data" / "best_objectives.csv"

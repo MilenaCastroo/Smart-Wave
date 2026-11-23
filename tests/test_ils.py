@@ -14,13 +14,12 @@ ROOT = Path(__file__).resolve().parents[1]
 INSTANCES_DIR = ROOT / "data" / "instances"
 
 
-def test_ils_reaches_reference_on_tiny() -> None:
+def test_ils_reaches_reference_on_tiny(tiny: Instance) -> None:
     """Garante que o ILS atinge o ótimo 5.0 na instância mínima a/instance_0020."""
-    inst = Instance.from_file(INSTANCES_DIR / "a" / "instance_0020.txt")
     solver = ILSSolver(time_limit=10.0, seed=0, max_iterations=20)
-    sol = solver.run(inst)
-    assert sol.is_feasible(inst)
-    assert abs(sol.objective(inst) - 5.0) < 1e-4
+    sol = solver.run(tiny)
+    assert sol.is_feasible(tiny)
+    assert abs(sol.objective(tiny) - 5.0) < 1e-4
 
 
 def test_ils_same_seed_same_solution() -> None:
