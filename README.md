@@ -48,14 +48,14 @@ Como há poucos corredores e muitos pedidos, a busca é feita sobre os **corredo
 | Preenchimento de pedidos | [`wop/filling.py`](wop/filling.py) | Escolhe os pedidos para um conjunto fixo de corredores, de forma incremental | #1 |
 | Construtiva gulosa | [`wop/solvers/greedy.py`](wop/solvers/greedy.py) | Adiciona corredores pelo maior ganho e guarda a melhor razão vista; versão aleatorizada para o ILS | #2 |
 | Busca local VND | [`wop/solvers/local_search.py`](wop/solvers/local_search.py) | Remove, troca e adiciona corredores enquanto houver melhora | #3 |
-| ILS (*Iterated Local Search*) | [`wop/solvers/ils.py`](wop/solvers/ils.py) | Perturba a melhor solução, aplica a busca local e repete até o tempo acabar | #4 |
+| ILS (*Iterated Local Search*) | [`wop/solvers/ils.py`](wop/solvers/ils.py) | Perturba a solução atual (retira corredores sorteados e adiciona um), aplica a busca local, aceita o resultado se não for pior e repete até o tempo acabar | #4 |
 | Comparação com PLI (opcional) | `wop/solvers/exact.py` | Método de Dinkelbach com HiGHS, para comparar com o ILS no mesmo tempo de execução | #6 |
 
 O tempo padrão é de 600 s por instância, o mesmo do desafio oficial. O professor confirmou que não há limite de tempo; rodadas mais longas são permitidas, desde que se registre o tempo usado em cada resultado.
 
 ## Base implementada
 
-A leitura de instâncias ([`wop/instance.py`](wop/instance.py)), a representação, validação e escrita de soluções ([`wop/solution.py`](wop/solution.py)), o preenchimento incremental de pedidos e a construtiva gulosa estão prontos e testados. A busca local e o ILS estão em desenvolvimento nas issues #3 e #4. A pasta [`solutions/`](solutions/) já tem uma solução válida para cada uma das 50 instâncias, que as próximas camadas substituem sempre que encontram uma melhor.
+Todas as camadas principais estão prontas e testadas: a leitura de instâncias ([`wop/instance.py`](wop/instance.py)), a representação, validação e escrita de soluções ([`wop/solution.py`](wop/solution.py)), o preenchimento incremental de pedidos, a construtiva gulosa, a busca local VND e o ILS, com os parâmetros calibrados pelo [`calibrate_ils.py`](calibrate_ils.py) (`strength=2`, `accept_equal=True`). A pasta [`solutions/`](solutions/) tem uma solução válida para cada uma das 50 instâncias; cada rodada com `--keep-best` só substitui uma solução quando encontra outra factível e melhor.
 
 ## Tecnologias
 
@@ -84,11 +84,13 @@ python -m pytest                  # todos os testes devem passar
 | `python solve.py --solver greedy --dataset a` | Resolve todas as instâncias de um conjunto (`a`, `b` ou `x`) | `solutions/<conjunto>/<instância>.txt` |
 | `python solve.py --solver greedy --dataset b --instance instance_0003 -v` | Resolve uma instância, mostrando o progresso | Um arquivo de solução |
 | `python solve.py --solver greedy --dataset x --time-limit 60 --keep-best` | Grava só se a nova solução for válida e melhor que a existente | Soluções atualizadas |
+| `python solve.py --solver ils --dataset a --keep-best` | Rodada final: ILS com 600 s por instância (o padrão), mantendo só as soluções melhores | Soluções atualizadas e `solutions/tempos.csv` |
+| `python solve.py --solver ils --dataset a --instance instance_0010 --time-limit 3600 --seed 1 --keep-best` | Rodada estendida numa instância, com mais tempo e outra semente | A solução, se melhorar, e a linha dela em `tempos.csv` |
 | `python evaluate.py` | Valida todas as soluções com o checker oficial e compara com as referências | [`results/resultados.csv`](results/resultados.csv) e resumo por conjunto |
 | `python tools/checker.py data/instances/a/instance_0001.txt solutions/a/instance_0001.txt` | Valida uma solução isolada com o checker oficial | Validade e valor do objetivo |
 | `python calibrate_ils.py` | Calibra os parâmetros do ILS (`strength` e `accept_equal`) em 23 instâncias | Tabela comparativa no terminal |
 
-Os solvers disponíveis são `baseline` (só para testar o fluxo), `greedy`, `local_search` e `ils`. Durante o desenvolvimento, use `--time-limit` baixo (30 a 60 s) e uma pasta `--out` temporária, porque 600 s nas 50 instâncias levam cerca de 8 h.
+Os solvers disponíveis são `baseline` (só para testar o fluxo), `greedy`, `local_search` e `ils`. Durante o desenvolvimento, use `--time-limit` baixo (30 a 60 s) e uma pasta `--out` temporária, porque 600 s nas 50 instâncias levam cerca de 8 h. O `calibrate_ils.py` leva cerca de 1h40 (5 configurações, 23 instâncias, 60 s cada).
 
 **Registro do tempo.** Como não há limite de tempo, a apresentação precisa dizer qual tempo gerou cada resultado. Por isso, toda solução gravada pelo `solve.py` ganha uma linha em `tempos.csv`, na pasta de saída (`solutions/tempos.csv` por padrão), com solver, semente, limite de tempo, tempo usado e objetivo. Há uma linha por instância, sempre a da execução que gerou a solução que está na pasta: se uma rodada com `--keep-best` não melhora, a linha antiga fica. Em conflito de merge nesse arquivo, fique com a linha da solução que foi mantida.
 
