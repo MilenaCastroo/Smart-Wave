@@ -114,7 +114,12 @@ class ILSSolver(Solver):
         deadline = time.perf_counter() + self.time_left()
 
         initial = construct(inst, OrderFiller(inst), rng, alpha=0.3, deadline=deadline)
-        current = improve(inst, OrderFiller(inst), initial, deadline)
+        # Um único filler para a busca local e todo o laço: criar um OrderFiller custa
+        # cerca de 0,2 s nas maiores instâncias, o que somava perto de 15% do tempo do
+        # laço quando eram criados dois por iteração. O estado guardado no filler depende
+        # só da sequência de chamadas, então a mesma semente continua dando a mesma solução.
+        filler = OrderFiller(inst)
+        current = improve(inst, filler, initial, deadline)
         best = Solution(orders=set(current.orders), aisles=set(current.aisles))
         best_obj = best.objective(inst) if best.is_feasible(inst) else 0.0
 
@@ -127,9 +132,8 @@ class ILSSolver(Solver):
             iteration += 1
 
             perturbed_aisles = self._perturb(inst, current, rng)
-            filler = OrderFiller(inst)
             reconstructed = filler.fill(perturbed_aisles)
-            candidate = improve(inst, OrderFiller(inst), reconstructed, deadline)
+            candidate = improve(inst, filler, reconstructed, deadline)
 
             if self._accept(inst, candidate, current):
                 current = candidate
