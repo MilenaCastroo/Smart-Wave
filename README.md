@@ -64,9 +64,10 @@ Todas as camadas principais estão prontas e testadas: a leitura de instâncias 
 | Linguagem | **Python 3.13** | Todo o código, com a versão padronizada em [.python-version](.python-version). |
 | Validação oficial | **NumPy 2** e **checker.py** | O validador oficial do desafio, sem alterações, usado pelo [`evaluate.py`](evaluate.py). |
 | Testes | **pytest 8** | Testes automáticos em [`tests/`](tests/), com instâncias pequenas e resultados conhecidos. |
+| PLI | **HiGHS** (`highspy`) | Resolve o modelo exato no solver `exact` (método de Dinkelbach), usado para comparar com o ILS no mesmo tempo. |
 | Dados | Instâncias e referências oficiais | Os 3 conjuntos em [`data/instances/`](data/instances/) e os melhores valores conhecidos em [`data/best_objectives.csv`](data/best_objectives.csv). |
 
-As dependências estão em [requirements.txt](requirements.txt). As issues de apresentação (#5) e de PLI (#6 e #7) acrescentam `matplotlib` e `highspy` quando forem feitas.
+As dependências estão em [requirements.txt](requirements.txt). A issue de apresentação (#5) acrescenta `matplotlib` quando for feita.
 
 ## Como executar
 
@@ -88,9 +89,10 @@ python -m pytest                  # todos os testes devem passar
 | `python solve.py --solver ils --dataset a --instance instance_0010 --time-limit 3600 --seed 1 --keep-best` | Rodada estendida numa instância, com mais tempo e outra semente | A solução, se melhorar, e a linha dela em `tempos.csv` |
 | `python evaluate.py` | Valida todas as soluções com o checker oficial e compara com as referências | [`results/resultados.csv`](results/resultados.csv) e resumo por conjunto |
 | `python tools/checker.py data/instances/a/instance_0001.txt solutions/a/instance_0001.txt` | Valida uma solução isolada com o checker oficial | Validade e valor do objetivo |
+| `python compare_exact.py --time-limit 600` | Compara ILS e PLI (`exact`) com o mesmo limite de tempo no conjunto a e em 3 instâncias do b | Tabela no terminal e [`results/comparacao_exata.csv`](results/comparacao_exata.csv) |
 | `python calibrate_ils.py` | Calibra os parâmetros do ILS (`strength` e `accept_equal`) em 23 instâncias | Tabela comparativa no terminal |
 
-Os solvers disponíveis são `baseline` (só para testar o fluxo), `greedy`, `local_search` e `ils`. Durante o desenvolvimento, use `--time-limit` baixo (30 a 60 s) e uma pasta `--out` temporária, porque 600 s nas 50 instâncias levam cerca de 8 h. O `calibrate_ils.py` leva cerca de 1h40 (5 configurações, 23 instâncias, 60 s cada).
+Os solvers disponíveis são `baseline` (só para testar o fluxo), `greedy`, `local_search`, `ils` e `exact` (PLI com Dinkelbach, que prova o ótimo nas instâncias pequenas). Durante o desenvolvimento, use `--time-limit` baixo (30 a 60 s) e uma pasta `--out` temporária, porque 600 s nas 50 instâncias levam cerca de 8 h. O `calibrate_ils.py` leva cerca de 1h40 (5 configurações, 23 instâncias, 60 s cada). O `compare_exact.py` com 600 s leva cerca de 4 h (23 instâncias; o ILS sempre usa o tempo todo).
 
 **Registro do tempo.** Como não há limite de tempo, a apresentação precisa dizer qual tempo gerou cada resultado. Por isso, toda solução gravada pelo `solve.py` ganha uma linha em `tempos.csv`, na pasta de saída (`solutions/tempos.csv` por padrão), com solver, semente, limite de tempo, tempo usado e objetivo. Há uma linha por instância, sempre a da execução que gerou a solução que está na pasta: se uma rodada com `--keep-best` não melhora, a linha antiga fica. Em conflito de merge nesse arquivo, fique com a linha da solução que foi mantida.
 
