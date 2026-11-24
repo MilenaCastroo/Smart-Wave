@@ -1,2 +1,3 @@
 numpy>=2.0   # usado pelo checker oficial
 pytest>=8.0  # testes
+highspy>=1.16  # solver de PLI do ExactSolver (issue #6)
