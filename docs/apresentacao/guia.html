@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia de Estudos SmartWave</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: manual de estudo em coluna única, com sumário fixo no topo e checklist de domínio salvo por pessoa */
+:root {
+  --bg: #F3F6FA; --surface: #FFFFFF; --ink: #0A2342; --muted: #4B5D73; --line: #D4DDE8;
+  --accent: #0E6BA8; --accent-soft: #E2EEF8; --mark: #B86E00; --mark-soft: #FBEBD2; --good: #2C7A4B; --good-soft: #DDF1E4;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0B1624; --surface: #11213A; --ink: #E4ECF6; --muted: #9EB1C7; --line: #24395A;
+  --accent: #5AA9E0; --accent-soft: #15304D; --mark: #F2A541; --mark-soft: #3A2A12; --good: #5BC08A; --good-soft: #143A28; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0B1624; --surface: #11213A; --ink: #E4ECF6; --muted: #9EB1C7; --line: #24395A;
+  --accent: #5AA9E0; --accent-soft: #15304D; --mark: #F2A541; --mark-soft: #3A2A12; --good: #5BC08A; --good-soft: #143A28; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; }
+.wrap { max-width: 920px; margin: 0 auto; }
+.prose { max-width: 70ch; }
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.1rem, 5vw, 3.1rem); letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.45rem, 3vw, 1.9rem); letter-spacing: -0.01em; }
+h3 { font-size: 1.08rem; }
+p { margin: 0; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+code, .mono { font-family: var(--f-mono); font-size: 0.88em; }
+code { background: var(--accent-soft); padding: 0.1em 0.35em; border-radius: 4px; }
+
+.topnav { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; padding-block: 18px; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
+.topnav .brand { font-family: var(--f-display); font-weight: 700; margin-right: auto; letter-spacing: 0.02em; }
+.topnav a { text-decoration: none; color: var(--muted); padding: 4px 0; border-bottom: 2px solid transparent; }
+.topnav a[aria-current="page"] { color: var(--ink); border-color: var(--accent); }
+
+.hero { padding-block: 44px 20px; display: grid; gap: 16px; }
+.eyebrow { font-family: var(--f-mono); font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.lede { font-size: 1.1rem; color: var(--muted); max-width: 64ch; }
+
+.toc { display: flex; flex-wrap: wrap; gap: 8px; }
+.toc a { font-size: 0.85rem; text-decoration: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 5px 11px; border-radius: 999px; }
+.toc a:hover { border-color: var(--accent); }
+
+section { padding-block: 40px 4px; display: grid; gap: 16px; scroll-margin-top: 12px; }
+.aisle-tag { display: inline-flex; align-items: center; gap: 10px; font-family: var(--f-mono); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.aisle-tag::before { content: attr(data-n); background: var(--ink); color: var(--bg); padding: 3px 7px; border-radius: 3px; font-weight: 600; letter-spacing: 0.04em; }
+
+/* checklist */
+.progress { display: grid; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+.progress .bar { height: 10px; background: var(--accent-soft); border-radius: 999px; overflow: hidden; }
+.progress .bar i { display: block; height: 100%; width: 0; background: var(--good); border-radius: 999px; }
+.progress .row { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 0.9rem; color: var(--muted); }
+.progress button { font: inherit; font-size: 0.82rem; background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+.checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 20px; }
+.checks label { display: flex; gap: 10px; align-items: flex-start; font-size: 0.93rem; cursor: pointer; line-height: 1.45; padding: 4px 0; }
+.checks input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--good); flex: none; }
+.checks label:has(input:checked) span { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--good); }
+.group-title { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); grid-column: 1 / -1; margin-top: 8px; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+.cards > * { min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 8px; align-content: start; }
+.card p, .card li { color: var(--muted); font-size: 0.93rem; }
+.card .where { font-family: var(--f-mono); font-size: 0.72rem; color: var(--accent); letter-spacing: 0.04em; }
+ul.clean, ol.clean { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+
+/* fichas de componente */
+.comp { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.comp > header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; align-items: baseline; padding: 14px 20px; background: var(--accent-soft); border-bottom: 1px solid var(--line); }
+.comp > header b { font-family: var(--f-display); font-size: 1.12rem; }
+.comp > header span { font-family: var(--f-mono); font-size: 0.76rem; color: var(--muted); }
+.comp .grid { display: grid; grid-template-columns: 150px 1fr; }
+.comp .grid > div { padding: 10px 20px; border-bottom: 1px solid var(--line); min-width: 0; font-size: 0.93rem; }
+.comp .grid > div:nth-last-child(-n+2) { border-bottom: 0; }
+.comp .grid .k { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding-top: 13px; }
+@media (max-width: 620px) { .comp .grid { grid-template-columns: 1fr; } .comp .grid .k { border-bottom: 0; padding-bottom: 0; } }
+
+.formula { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 14px 18px; font-family: var(--f-mono); font-size: 0.88rem; line-height: 1.8; overflow-x: auto; white-space: pre; }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; background: var(--accent-soft); }
+tr:last-child td { border-bottom: 0; }
+td.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-family: var(--f-mono); font-size: 0.86rem; }
+
+/* perguntas */
+.qa { display: grid; gap: 8px; }
+.qa details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.qa summary { cursor: pointer; padding: 12px 16px; font-weight: 600; list-style: none; display: flex; gap: 12px; align-items: baseline; }
+.qa summary::-webkit-details-marker { display: none; }
+.qa summary::before { content: "+"; font-family: var(--f-mono); color: var(--accent); width: 1ch; flex: none; }
+.qa details[open] summary::before { content: "−"; }
+.qa summary .who { margin-left: auto; font-family: var(--f-mono); font-size: 0.7rem; font-weight: 400; color: var(--muted); white-space: nowrap; }
+.qa .ans { padding: 0 16px 14px 40px; color: var(--muted); font-size: 0.94rem; display: grid; gap: 8px; }
+.qa .ans strong { color: var(--ink); }
+
+.callout { border: 1px solid var(--mark); background: var(--mark-soft); border-radius: 10px; padding: 14px 18px; display: grid; gap: 6px; font-size: 0.95rem; }
+.callout b { font-family: var(--f-display); }
+pre.cmd { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; font-family: var(--f-mono); font-size: 0.82rem; overflow-x: auto; line-height: 1.7; }
+pre.cmd .c { color: var(--muted); }
+dl.gloss { display: grid; grid-template-columns: minmax(140px, 220px) 1fr; margin: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; }
+dl.gloss dt, dl.gloss dd { margin: 0; padding: 9px 16px; border-bottom: 1px solid var(--line); font-size: 0.92rem; min-width: 0; }
+dl.gloss dt { font-weight: 600; font-family: var(--f-display); }
+dl.gloss dd { color: var(--muted); }
+dl.gloss dt:last-of-type, dl.gloss dd:last-of-type { border-bottom: 0; }
+@media (max-width: 560px) { dl.gloss { grid-template-columns: 1fr; } dl.gloss dt { border-bottom: 0; padding-bottom: 0; } }
+footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; }
+</style>
+<style>body { margin: 0; } [hidden] { display: none !important; } img { max-width: 100%; }</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="topnav" aria-label="Páginas do material">
+    <span class="brand">SmartWave</span>
+    <a href="projeto.html" data-link="projeto">O projeto</a>
+    <a href="guia.html" aria-current="page">Guia de estudos</a>
+    <a href="roteiro.html" data-link="roteiro">Roteiro da apresentação</a>
+  </nav>
+
+  <header class="hero">
+    <span class="eyebrow">Preparação para a banca · Prof. Marcelo e Diogo</span>
+    <h1>Guia de estudos</h1>
+    <p class="lede">Tudo o que o grupo precisa saber explicar sem consultar o código. O enunciado avisa que a banca pode perguntar a qualquer integrante, e que o uso de IA é livre desde que o grupo domine e justifique os blocos essenciais. Então cada pessoa estuda o projeto inteiro, não só a própria parte.</p>
+    <nav class="toc" aria-label="Seções do guia">
+      <a href="#checklist">Checklist</a><a href="#problema">Problema e modelo</a><a href="#teoria">Conceitos</a><a href="#codigo">O código, peça por peça</a><a href="#numeros">Números de cor</a><a href="#perguntas">Perguntas da banca</a><a href="#demo">Comandos</a><a href="#glossario">Glossário</a>
+    </nav>
+  </header>
+
+  <section id="checklist">
+    <span class="aisle-tag" data-n="G01">Checklist</span>
+    <h2>Consigo explicar, em voz alta e sem slide...</h2>
+    <div class="progress">
+      <div class="row"><span id="progress-text">0 de 0 itens dominados</span><button type="button" id="reset">Limpar marcações</button></div>
+      <div class="bar"><i id="progress-bar"></i></div>
+      <span style="font-size:0.8rem;color:var(--muted)">As marcações ficam salvas só neste navegador, para cada pessoa acompanhar o próprio estudo.</span>
+    </div>
+    <div class="checks" id="checks">
+      <span class="group-title">Problema</span>
+      <label><input type="checkbox" id="c1"><span>o cenário do armazém, as duas decisões e o objetivo (unidades / corredores)</span></label>
+      <label><input type="checkbox" id="c2"><span>as restrições de LB/UB e de estoque por item, e por que infactível vale zero</span></label>
+      <label><input type="checkbox" id="c3"><span>o modelo com x_o e y_a, e por que a fração impede um PLI direto</span></label>
+      <label><input type="checkbox" id="c4"><span>o exemplo de a/instance_0020: 2,0 com 5 corredores e 5,0 só com o corredor 4</span></label>
+      <span class="group-title">Estratégia</span>
+      <label><input type="checkbox" id="c5"><span>por que buscar sobre corredores (483) e não sobre pedidos (68 mil)</span></label>
+      <label><input type="checkbox" id="c6"><span>o OrderFiller: mochila gulosa, "mais unidades primeiro", caminho incremental</span></label>
+      <label><input type="checkbox" id="c7"><span>a gulosa: 32 candidatos, melhor razão do caminho, poda UB/k, alpha</span></label>
+      <label><input type="checkbox" id="c8"><span>o VND: remover, trocar, adicionar; best improvement; poda UB/k'</span></label>
+      <label><input type="checkbox" id="c9"><span>o ILS: solução inicial, perturbação, busca local, aceitação, critério de parada</span></label>
+      <label><input type="checkbox" id="c10"><span>o Dinkelbach e como ele prova o ótimo</span></label>
+      <span class="group-title">Resultados e crítica</span>
+      <label><input type="checkbox" id="c11"><span>os números finais por conjunto e a evolução baseline, gulosa, ILS</span></label>
+      <label><input type="checkbox" id="c12"><span>a tabela de calibração e por que força 2 com aceitação de iguais venceu</span></label>
+      <label><input type="checkbox" id="c13"><span>a comparação ILS x PLI no mesmo tempo</span></label>
+      <label><input type="checkbox" id="c14"><span>as limitações: a/0010 a 89%, preenchimento aproximado, vizinhança de 1 corredor</span></label>
+      <label><input type="checkbox" id="c15"><span>a complexidade de um fill e de uma iteração do VND</span></label>
+      <label><input type="checkbox" id="c16"><span>como o grupo garante que nenhuma solução entregue é infactível</span></label>
+    </div>
+  </section>
+
+  <section id="problema">
+    <span class="aisle-tag" data-n="G02">Problema e modelo</span>
+    <h2>O que precisa sair natural</h2>
+    <div class="cards">
+      <div class="card"><h3>Em uma frase</h3><p>Escolher um conjunto de pedidos e um conjunto de corredores que maximize unidades coletadas por corredor visitado, com o total de unidades entre LB e UB e o estoque dos corredores cobrindo cada item pedido.</p></div>
+      <div class="card"><h3>Por que é difícil</h3><p>As duas escolhas estão amarradas: os corredores definem o estoque, e o estoque define quais pedidos cabem. Mesmo com os corredores fixos, escolher os pedidos é uma mochila com várias dimensões (uma por item), que é NP-difícil. E o objetivo é uma razão, que não é linear.</p></div>
+      <div class="card"><h3>Formato da solução</h3><p>Arquivo com o número de pedidos, os índices deles, o número de corredores e os índices deles. Índices começam em 0. O <code>Solution.write</code> grava nesse formato e o checker oficial lê.</p></div>
+    </div>
+    <div class="formula">max   Σ_o u_o·x_o  /  Σ_a y_a                     (unidades / corredores)
+s.a.  LB ≤ Σ_o u_o·x_o ≤ UB                       (tamanho da onda)
+      Σ_o q_oi·x_o ≤ Σ_a s_ai·y_a   ∀ item i      (estoque cobre a demanda)
+      Σ_a y_a ≥ 1                                 (pelo menos um corredor)
+      x_o, y_a ∈ {0, 1}</div>
+    <div class="callout"><b>A observação que sustenta tudo</b><p>Como as unidades nunca passam do UB, com k corredores o objetivo nunca passa de <strong>UB / k</strong>. Esse teto aparece três vezes no código: na parada da gulosa, na poda das vizinhanças do VND e na parada antecipada do best improvement.</p></div>
+  </section>
+
+  <section id="teoria">
+    <span class="aisle-tag" data-n="G03">Conceitos</span>
+    <h2>A teoria de APA que o trabalho usa</h2>
+    <div class="cards">
+      <div class="card"><h3>Heurística x meta-heurística x exato</h3><p><strong>Exato</strong> garante o ótimo (PLI com prova). <strong>Heurística</strong> é uma regra específica do problema que acha uma boa solução rápido, sem garantia (a gulosa). <strong>Meta-heurística</strong> é um esquema geral que guia heurísticas para escapar de ótimos locais (o ILS).</p></div>
+      <div class="card"><h3>Construtiva gulosa</h3><p>Monta a solução passo a passo, sempre pegando a melhor opção do momento, sem voltar atrás. Rápida, mas míope: uma escolha boa agora pode atrapalhar depois.</p></div>
+      <div class="card"><h3>Lista restrita de candidatos (alpha)</h3><p>Ideia do GRASP. Em vez do melhor candidato, sorteia entre os que ficam acima de <code>melhor − alpha · (melhor − pior)</code>. Com alpha 0 é a gulosa pura; com alpha 1 é sorteio entre todos. O ILS usa 0,3.</p></div>
+      <div class="card"><h3>Vizinhança e ótimo local</h3><p>A vizinhança é o conjunto de soluções a um movimento de distância (aqui, mexer em um corredor). Ótimo local é uma solução sem vizinho melhor; pode estar longe do ótimo global.</p></div>
+      <div class="card"><h3>First x best improvement</h3><p><strong>First</strong> aceita o primeiro vizinho que melhora. <strong>Best</strong> avalia a vizinhança toda e pega o melhor. O grupo usa best (94,6% contra 94,2% no conjunto a), com parada antecipada quando o vizinho já atinge o teto UB/k'.</p></div>
+      <div class="card"><h3>VND</h3><p>Variable Neighborhood Descent: várias vizinhanças em ordem fixa. Se uma melhora, volta para a primeira; se nenhuma melhora, é ótimo local em relação a todas. É determinístico e nunca piora.</p></div>
+      <div class="card"><h3>ILS</h3><p>Iterated Local Search tem quatro peças: solução inicial, busca local, perturbação e critério de aceitação. A perturbação precisa ser forte o bastante para sair do vale atual e fraca o bastante para não virar reinício aleatório; a calibração mostrou isso (força 4 piorou).</p></div>
+      <div class="card"><h3>PLI e limite dual</h3><p>Programação Linear Inteira resolve por branch-and-bound: relaxa a integralidade, ramifica e poda. O solver mantém a melhor solução (primal) e um limite do melhor valor possível (dual); quando eles se encontram, o ótimo está provado.</p></div>
+      <div class="card"><h3>Dinkelbach</h3><p>Transforma o objetivo fracionário N/D numa sequência de problemas lineares: para uma razão λ, resolve F(λ) = max (N − λ·D). Se F(λ) &gt; 0, achou solução com razão maior e atualiza λ; se F(λ) = 0, nenhuma razão maior existe e λ é o ótimo.</p></div>
+      <div class="card"><h3>Mochila</h3><p>Escolher itens com valor e peso sem passar da capacidade. Aqui, cada pedido "pesa" em vários itens ao mesmo tempo (uma capacidade por item, mais o UB). A gulosa por prioridade é a aproximação usada.</p></div>
+      <div class="card"><h3>Poda por limite superior</h3><p>Se o melhor valor possível de um ramo (aqui UB/k) não supera a melhor solução já conhecida, o ramo é descartado sem ser avaliado. É a mesma ideia do branch-and-bound.</p></div>
+      <div class="card"><h3>Reprodutibilidade</h3><p>Todo sorteio usa <code>random.Random(seed)</code>. Com a mesma semente, a mesma instância e o mesmo tempo de CPU suficiente, o resultado se repete. A rodada final usou semente 0.</p></div>
+    </div>
+  </section>
+
+  <section id="codigo">
+    <span class="aisle-tag" data-n="G04">O código</span>
+    <h2>Cada componente, peça por peça</h2>
+    <p class="prose" style="color:var(--muted)">Notação de complexidade: P = nº de pedidos, A = nº de corredores, k = corredores na solução, S_P = soma do número de itens distintos de todos os pedidos, S_A = mesma soma para os corredores.</p>
+
+    <article class="comp">
+      <header><b>Instance e Solution</b><span>wop/instance.py · wop/solution.py</span></header>
+      <div class="grid">
+        <div class="k">Faz</div><div><code>Instance.from_file</code> lê pedidos e corredores como dicionários <code>{item: quantidade}</code> e calcula as unidades de cada pedido. <code>Solution</code> guarda dois conjuntos (pedidos e corredores), calcula o objetivo, lista violações e grava no formato oficial.</div>
+        <div class="k">Detalhe</div><div><code>violations</code> repete as regras do checker oficial, mas é mais rápido. O checker oficial é a palavra final e roda no <code>evaluate.py</code>.</div>
+        <div class="k">Complexidade</div><div>Leitura O(tamanho do arquivo). Validação O(itens dos pedidos escolhidos + itens dos corredores visitados).</div>
+      </div>
+    </article>
+
+    <article class="comp">
+      <header><b>OrderFiller.fill(aisles)</b><span>wop/filling.py · issue #1 · Rafaela</span></header>
+      <div class="grid">
+        <div class="k">Faz</div><div>Recebe um conjunto de corredores e devolve a solução com os pedidos escolhidos. Pode devolver solução abaixo do LB; quem chama decide.</div>
+        <div class="k">Do zero</div><div><ol class="clean"><li>Soma o estoque de cada item nos corredores dados.</li><li>Percorre os pedidos na ordem de prioridade (mais unidades primeiro; o índice desempata), calculada uma única vez no construtor.</li><li>Inclui cada pedido que cabe no estoque restante e no UB, descontando o estoque. Pedido com item ausente tem estoque 0 e é descartado.</li></ol></div>
+        <div class="k">Incremental</div><div>Se mudaram até 4 corredores desde a chamada anterior: atualiza o estoque; para cada item que ficou negativo, retira pedidos que o usam, do menos prioritário para o mais (<code>_release</code>); depois tenta incluir, em ordem de prioridade, os pedidos de fora que pedem algum item cujo estoque aumentou e, se algum pedido saiu, os que antes tinham sido barrados só pelo UB.</div>
+        <div class="k">Complexidade</div><div>Construtor O(P log P + S_P + S_A), uma vez. Do zero O(itens + S_A dos corredores dados + S_P). Incremental proporcional aos itens dos corredores que mudaram e aos pedidos candidatos (mais a ordenação deles).</div>
+        <div class="k">Números</div><div>Incremental 17 vezes mais rápido em x/0014 (35,0 ms para 2,10 ms) e 23 vezes em b/0011. Diferença média para o do zero abaixo de 0,3%.</div>
+        <div class="k">Pegadinha</div><div>O filler guarda estado. Por isso a gulosa volta ao conjunto base antes de cada candidato, e o resultado de um <code>fill</code> pode depender um pouco das chamadas anteriores.</div>
+      </div>
+    </article>
+
+    <article class="comp">
+      <header><b>construct(inst, filler, rng, alpha, deadline)</b><span>wop/solvers/greedy.py · issue #2 · Milena</span></header>
+      <div class="grid">
+        <div class="k">Faz</div><div>Começa sem corredores e adiciona um por passo. A cada passo: pontua os corredores de fora pelo estoque útil aos pedidos ainda não atendidos (estoque × peso do item, em que o peso soma unidades × quantidade dos pedidos de fora), pega os 32 melhores, avalia cada um com <code>fill</code> e escolhe pelo objetivo.</div>
+        <div class="k">Escolha</div><div>Com alpha 0, o melhor (empate pelo menor índice). Com alpha &gt; 0, sorteio na lista restrita.</div>
+        <div class="k">Parada</div><div>Prazo, falta de candidatos ou poda: se já há solução factível e UB/(k+1) ≤ melhor objetivo, nenhum passo futuro pode ganhar.</div>
+        <div class="k">Por que a melhor do caminho</div><div>A razão não cresce sempre. No começo a onda fica abaixo do LB (infactível); depois a razão sobe; com corredores demais o denominador pesa e ela cai. Por isso a gulosa devolve a melhor factível vista, não a última.</div>
+        <div class="k">Complexidade</div><div>Por passo: pontuação O(S_P + S_A + A log A) e até 32 × 2 chamadas de <code>fill</code>.</div>
+      </div>
+    </article>
+
+    <article class="comp">
+      <header><b>improve(inst, filler, solution, deadline)</b><span>wop/solvers/local_search.py · issue #3 · Vitória</span></header>
+      <div class="grid">
+        <div class="k">Faz</div><div>VND sobre os corredores, a partir de uma solução. Vizinhanças em ordem: <strong>remover</strong> um corredor (k vizinhos), <strong>trocar</strong> um visitado por um candidato (k × 30), <strong>adicionar</strong> um candidato (30). Os pedidos de cada vizinho vêm do <code>fill</code>.</div>
+        <div class="k">Candidatos</div><div><code>_rank_aisles</code> ordena todos os corredores por Σ estoque × demanda total do item, uma vez; troca e adição usam os 30 primeiros de fora.</div>
+        <div class="k">Podas</div><div>Remover: pula se UB/(k−1) ≤ atual. Trocar: pula se UB/k ≤ atual. Adicionar: pula se UB/(k+1) ≤ atual. E o best improvement para se o escolhido já atinge UB/k'.</div>
+        <div class="k">Factibilidade</div><div>O <code>fill</code> já respeita estoque e UB, então basta conferir o LB. A checagem completa custava cerca de 85% do tempo da busca.</div>
+        <div class="k">Garantias</div><div>Só aceita vizinho factível e estritamente melhor, então nunca piora; para no ótimo local ou no prazo.</div>
+      </div>
+    </article>
+
+    <article class="comp">
+      <header><b>ILSSolver</b><span>wop/solvers/ils.py · issue #4 · Graziela</span></header>
+      <div class="grid">
+        <div class="k">Início</div><div><code>construct</code> com alpha 0,3 e depois <code>improve</code>. Esse é o atual e o melhor.</div>
+        <div class="k">Laço</div><div><ol class="clean"><li><strong>Perturba:</strong> retira até <code>strength = 2</code> corredores sorteados e adiciona 1 corredor sorteado de fora.</li><li><strong>Reconstrói:</strong> <code>fill</code> nos corredores perturbados.</li><li><strong>Melhora:</strong> <code>improve</code>.</li><li><strong>Aceita:</strong> se o candidato for factível e tiver objetivo ≥ atual (com <code>accept_equal</code>, tolerância 1e-9).</li><li><strong>Guarda</strong> a melhor solução global separadamente.</li></ol></div>
+        <div class="k">Parada</div><div>Fim do tempo (padrão 600 s) ou <code>max_iterations</code>, usado só nos testes.</div>
+        <div class="k">Desempenho</div><div>Um único <code>OrderFiller</code> no laço todo: criar um custa cerca de 0,2 s nas maiores instâncias, e criar dois por iteração somava 15% do tempo.</div>
+      </div>
+    </article>
+
+    <article class="comp">
+      <header><b>ExactSolver (Dinkelbach + HiGHS)</b><span>wop/solvers/exact.py · issue #6 · Aira</span></header>
+      <div class="grid">
+        <div class="k">Modelo</div><div>Uma coluna binária por pedido utilizável e uma por corredor. Linhas: uma por item (demanda − estoque ≤ 0), a das unidades (LB a UB) e a dos corredores (≥ 1). Pedidos que não cabem no estoque total ou no UB ficam fora do modelo.</div>
+        <div class="k">Laço</div><div>λ inicial = razão da gulosa (10% do tempo). A cada iteração muda só o custo dos corredores para −λ e resolve, partindo da melhor solução conhecida. Se achou razão maior, atualiza λ e repete.</div>
+        <div class="k">Prova</div><div>Se nenhuma solução melhora, o ótimo está provado quando o limite dual de F(λ) for menor que 0,5/K*. Motivo: com λ = U*/K*, qualquer solução com razão maior tem U·K* − U*·K ≥ 1 (inteiros), logo F ≥ 1/K*.</div>
+        <div class="k">Cuidado</div><div>No HiGHS 1.16, o ponto de partida às vezes faz o relatório sair inconsistente (a/0002); o código confere e, se preciso, resolve de novo sem ele.</div>
+      </div>
+    </article>
+
+    <article class="comp">
+      <header><b>Scripts</b><span>solve.py · evaluate.py · calibrate_ils.py · compare_exact.py</span></header>
+      <div class="grid">
+        <div class="k">solve.py</div><div>Roda um solver numa instância ou conjunto, imprime OK ou INF e grava. Com <code>--keep-best</code> só sobrescreve se a nova for factível e melhor. Registra solver, semente, limite e tempo em <code>solutions/tempos.csv</code>.</div>
+        <div class="k">evaluate.py</div><div>Valida tudo com o checker oficial e gera <code>results/resultados.csv</code> com a % da referência e o resumo por conjunto.</div>
+        <div class="k">calibrate_ils.py</div><div>5 configurações × 23 instâncias × 60 s (cerca de 1 h 40 min).</div>
+        <div class="k">compare_exact.py</div><div>ILS e PLI com o mesmo tempo nas 23 instâncias (cerca de 5 h com 600 s).</div>
+      </div>
+    </article>
+  </section>
+
+  <section id="numeros">
+    <span class="aisle-tag" data-n="G05">Números</span>
+    <h2>Para saber de cor</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>O quê</th><th>Valor</th></tr></thead>
+      <tbody>
+        <tr><td>Instâncias</td><td class="r">50 (a: 20, b: 15, x: 15)</td></tr>
+        <tr><td>Maior instância</td><td class="r">68.064 pedidos, 483 corredores (conjunto x)</td></tr>
+        <tr><td>Soluções factíveis</td><td class="r">50 de 50</td></tr>
+        <tr><td>Média da % da referência</td><td class="r">a 99,30 · b 99,35 · x 99,09 · geral 99,25</td></tr>
+        <tr><td>Soma dos objetivos / soma das referências</td><td class="r">17.658,95 / 17.781,59 = 99,31%</td></tr>
+        <tr><td>Iguais ao melhor conhecido</td><td class="r">24 de 50</td></tr>
+        <tr><td>Pior instância</td><td class="r">a/0010: 15,30 contra 17,11 (89,41%)</td></tr>
+        <tr><td>Evolução (média % ref.)</td><td class="r">baseline 7 a 12 · gulosa 90 a 97 · ILS 99</td></tr>
+        <tr><td>Busca local no conjunto a (60 s)</td><td class="r">gulosa 89,9 · first 94,2 · best 94,6</td></tr>
+        <tr><td>Calibração (23 inst., 60 s)</td><td class="r">VND 95,05 · ILS escolhido 98,22</td></tr>
+        <tr><td>Rodada final</td><td class="r">600 s/inst., semente 0, cerca de 8 h 20 min</td></tr>
+        <tr><td>Melhoradas pelo ILS na rodada final</td><td class="r">37 (13 mantiveram a da gulosa)</td></tr>
+        <tr><td>Ganho do fill incremental</td><td class="r">17 vezes (x/0014) e 23 vezes (b/0011)</td></tr>
+        <tr><td>PLI provou o ótimo</td><td class="r">18 de 23; soluções entregues batem 16</td></tr>
+        <tr><td>Onde o PLI não provou</td><td class="r">ILS melhor em 4 de 5</td></tr>
+        <tr><td>Testes automáticos</td><td class="r">49, todos passando</td></tr>
+        <tr><td>Parâmetros</td><td class="r">32 cand. (gulosa) · 30 (VND) · strength 2 · alpha 0,3 · até 4 mudanças (incremental)</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="perguntas">
+    <span class="aisle-tag" data-n="G06">Banca</span>
+    <h2>Perguntas prováveis, com respostas curtas</h2>
+    <p class="prose" style="color:var(--muted)">Abra, tente responder em voz alta e só depois leia. A etiqueta à direita indica quem implementou a parte, mas todo mundo deve saber responder.</p>
+    <div class="qa">
+      <details><summary>Qual é o modelo matemático?<span class="who">Aira</span></summary><div class="ans"><p>x_o binária para cada pedido, y_a binária para cada corredor. Maximiza Σ u_o x_o / Σ y_a, sujeito a LB ≤ Σ u_o x_o ≤ UB, à demanda de cada item não passar do estoque dos corredores visitados e a pelo menos um corredor.</p></div></details>
+      <details><summary>Por que não resolver direto com um solver de PLI?<span class="who">Aira</span></summary><div class="ans"><p>Porque o objetivo é uma <strong>fração</strong> de variáveis, logo não é linear. Dá para contornar com Dinkelbach, que foi o que fizemos para comparar. Mesmo assim, nas instâncias grandes o modelo tem dezenas de milhares de variáveis binárias e de restrições de item, e o PLI não termina em 600 s. Nas 5 instâncias em que ele não provou o ótimo, o ILS foi melhor em 4.</p></div></details>
+      <details><summary>Por que buscar sobre os corredores e não sobre os pedidos?<span class="who">Rafaela</span></summary><div class="ans"><p>São no máximo 483 corredores contra até 68 mil pedidos. Fixados os corredores, o estoque fica fixo e escolher pedidos vira uma mochila que uma gulosa resolve rápido. Além disso, o denominador do objetivo é exatamente o número de corredores, então mexer neles muda o objetivo de forma direta.</p></div></details>
+      <details><summary>Qual a complexidade de um fill?<span class="who">Rafaela</span></summary><div class="ans"><p>Do zero: somar o estoque dos corredores escolhidos e percorrer todos os pedidos uma vez, checando os itens de cada um, ou seja, O(nº de itens + S_A + S_P). A ordenação por prioridade, O(P log P), é feita uma vez no construtor. O incremental só olha os itens dos corredores que mudaram e os pedidos que usam esses itens, e na prática foi 17 a 23 vezes mais rápido.</p></div></details>
+      <details><summary>Por que "mais unidades primeiro"?<span class="who">Rafaela</span></summary><div class="ans"><p>Foi medido: entre três critérios em 1.000 conjuntos sorteados, ele empatou no maior objetivo médio (90,75) e passou no teste da instância 20. O critério de item escasso teve 90,49 e falhou nesse teste. Intuição: pedidos grandes enchem a onda com menos disputa, e o objetivo é unidades.</p></div></details>
+      <details><summary>O incremental dá o mesmo resultado do preenchimento do zero?<span class="who">Rafaela</span></summary><div class="ans"><p>Nem sempre, porque ele mantém pedidos das chamadas anteriores. Medimos em 400 movimentos: diferença média abaixo de 0,3% e nunca perdeu factibilidade. Em troca, ficou mais de 17 vezes mais rápido, o que dá muito mais iterações ao ILS.</p></div></details>
+      <details><summary>Por que a gulosa guarda a melhor razão do caminho?<span class="who">Milena</span></summary><div class="ans"><p>Porque a razão não cresce sempre. No início a onda está abaixo do LB; depois a razão sobe; e quando entram corredores demais, o denominador pesa mais do que as unidades extras e ela cai. A última solução quase nunca é a melhor.</p></div></details>
+      <details><summary>Para que serve a poda UB/k?<span class="who">Milena · Vitória</span></summary><div class="ans"><p>As unidades nunca passam do UB, então com k corredores o objetivo é no máximo UB/k. Se esse teto não supera a melhor solução, não adianta avaliar: a gulosa para e o VND pula a vizinhança inteira sem chamar o fill.</p></div></details>
+      <details><summary>Por que essa ordem de vizinhanças no VND?<span class="who">Vitória</span></summary><div class="ans"><p>Remover é a mais barata (k vizinhos) e, se as unidades se mantêm, sempre aumenta a razão. Trocar mantém k e busca corredores melhores (k × 30 vizinhos, a mais cara). Adicionar só vale quando o ganho em unidades compensa o corredor a mais. Sempre que uma melhora, voltamos à primeira.</p></div></details>
+      <details><summary>First ou best improvement? Por quê?<span class="who">Vitória</span></summary><div class="ans"><p>Best. No conjunto a, com 60 s, deu 94,6% contra 94,2% do first. Para não perder tempo, a avaliação para cedo quando o vizinho escolhido já atinge o teto UB/k', porque nenhum outro pode superá-lo.</p></div></details>
+      <details><summary>Por que ILS e não algoritmo genético ou simulated annealing?<span class="who">Graziela</span></summary><div class="ans"><p>Cada avaliação de solução exige um fill, então o custo por solução é alto. O ILS aproveita uma busca local que já é forte e só precisa de dois parâmetros (força e aceitação), que calibramos com dados. Um AG avaliaria uma população inteira por geração e precisaria de operadores de cruzamento que preservem factibilidade; o SA aceitaria pioras movimento a movimento e exigiria calibrar a temperatura. O ILS foi a opção mais simples que reaproveita o que já tínhamos.</p></div></details>
+      <details><summary>Como escolheram os parâmetros do ILS?<span class="who">Graziela</span></summary><div class="ans"><p>Calibração com 23 instâncias (todo o conjunto a e três do b), 60 s cada, variando um parâmetro por vez: força 1, 2 e 4, e aceitar ou não soluções iguais. Força 2 com aceitação de iguais deu 98,22%, contra 95,05% da busca local pura. Força 4 caiu para 96,34%, porque a perturbação forte vira quase um reinício.</p></div></details>
+      <details><summary>Por que aceitar soluções de mesmo valor?<span class="who">Graziela</span></summary><div class="ans"><p>O objetivo é uma razão de inteiros, então muitas soluções empatam. Aceitar iguais deixa a caminhada andar por esses platôs até achar uma saída. Na calibração, aceitar só melhoras deu 97,80% contra 98,22%.</p></div></details>
+      <details><summary>Como o Dinkelbach prova que achou o ótimo?<span class="who">Aira</span></summary><div class="ans"><p>Para λ igual à melhor razão U*/K*, ele resolve max (U − λK). Se o máximo é 0, nenhuma solução tem razão maior que λ. Como U e K são inteiros, uma razão maior daria F ≥ 1/K*; então, se o limite dual do HiGHS fica abaixo de 0,5/K*, o ótimo está provado.</p></div></details>
+      <details><summary>Qual tempo vocês usaram? É justo comparar?<span class="who">Aira · Rafaela</span></summary><div class="ans"><p>600 s por instância, o tempo do desafio oficial, com semente 0. O professor liberou tempos maiores, desde que informados, e cada solução tem o tempo registrado em <code>solutions/tempos.csv</code>. A comparação ILS x PLI usou o mesmo limite para os dois.</p></div></details>
+      <details><summary>Como garantem que nenhuma solução é infactível?<span class="who">todos</span></summary><div class="ans"><p>O fill nunca passa do estoque nem do UB por construção; os solvers só aceitam soluções que atingem o LB; o <code>solve.py</code> com <code>--keep-best</code> só grava solução factível e melhor; e o <code>evaluate.py</code> confere tudo com o checker oficial, sem alterações. Resultado: 50 de 50 factíveis.</p></div></details>
+      <details><summary>Onde vocês ficaram mais longe da referência, e por quê?<span class="who">todos</span></summary><div class="ans"><p>Em a/0010, com 89,41%. A solução usa 30 corredores; com tantos corredores, mexer em um por vez e olhar só 30 candidatos limita o alcance da busca, e o preenchimento guloso pode não escolher os melhores pedidos para aqueles corredores. O PLI achou 16,53 no mesmo tempo, o que confirma que há espaço. Também em a/0013 e a/0014 o PLI provou ótimos um pouco acima do ILS.</p></div></details>
+      <details><summary>Quais são as limitações e o que fariam com mais tempo?<span class="who">todos</span></summary><div class="ans"><p>O preenchimento é aproximado; as vizinhanças mexem em um corredor por vez; os candidatos são limitados a 30 ou 32. Com mais tempo: rodadas mais longas nas instâncias fracas (issue #18), refinar com PLI os pedidos das soluções finais (issue #7) e usar as soluções do PLI onde ele foi melhor.</p></div></details>
+      <details><summary>Como dividiram o trabalho?<span class="who">todos</span></summary><div class="ans"><p>Uma issue por pessoa, com contratos de função combinados antes (<code>fill</code>, <code>construct</code>, <code>improve</code>), para trabalhar em paralelo: Rafaela no preenchimento (#1), Milena na gulosa (#2), Vitória na busca local (#3), Graziela no ILS e na calibração (#4) e Aira no PLI e na comparação (#6). Cada PR foi revisado antes de entrar em <code>development</code>.</p></div></details>
+    </div>
+  </section>
+
+  <section id="demo">
+    <span class="aisle-tag" data-n="G07">Comandos</span>
+    <h2>Se pedirem para rodar algo</h2>
+    <pre class="cmd"><span class="c"># testes (49 passam)</span>
+python -m pytest tests
+<span class="c"># resolver a menor instância com o ILS em 10 s, mostrando o progresso, sem tocar em solutions/</span>
+python solve.py --solver ils --dataset a --instance instance_0020 --time-limit 10 --out tmp -v
+<span class="c"># provar o ótimo da mesma instância com o PLI</span>
+python solve.py --solver exact --dataset a --instance instance_0020 --time-limit 10 --out tmp -v
+<span class="c"># validar uma solução entregue com o checker oficial</span>
+python tools/checker.py data/instances/a/instance_0001.txt solutions/a/instance_0001.txt
+<span class="c"># avaliar as 50 soluções (gera results/resultados.csv)</span>
+python evaluate.py</pre>
+  </section>
+
+  <section id="glossario">
+    <span class="aisle-tag" data-n="G08">Glossário</span>
+    <h2>Termos que vão aparecer</h2>
+    <dl class="gloss">
+      <dt>Onda (wave)</dt><dd>Conjunto de pedidos coletados juntos numa mesma passada pelo armazém.</dd>
+      <dt>LB / UB</dt><dd>Limites inferior e superior do total de unidades da onda.</dd>
+      <dt>Referência</dt><dd>Melhor objetivo conhecido de cada instância, de <code>data/best_objectives.csv</code>, vindo da fase final do desafio.</dd>
+      <dt>% da referência</dt><dd>Objetivo do grupo dividido pela referência, vezes 100.</dd>
+      <dt>Factível</dt><dd>Respeita todas as restrições; infactível vale zero.</dd>
+      <dt>Checker oficial</dt><dd><code>tools/checker.py</code>, o validador do desafio, usado sem alterações.</dd>
+      <dt>Contrato</dt><dd>Assinatura de função combinada entre as issues para cada parte depender só da interface da outra.</dd>
+      <dt>Perturbação</dt><dd>Mudança aleatória pequena que tira o ILS do ótimo local atual.</dd>
+      <dt>Platô</dt><dd>Região de soluções vizinhas com o mesmo valor do objetivo.</dd>
+      <dt>Semente</dt><dd>Número que fixa a sequência de sorteios e torna a execução reproduzível.</dd>
+      <dt>--keep-best</dt><dd>Opção do <code>solve.py</code> que só troca a solução gravada por outra factível e melhor.</dd>
+      <dt>HiGHS</dt><dd>Solver de programação linear e inteira de código aberto, usado pelo pacote <code>highspy</code>.</dd>
+    </dl>
+  </section>
+
+  <footer>SmartWave · material de estudo do grupo · dados do repositório em 24/11/2026.</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'smartwave-guia-checks';
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('#checks input[type="checkbox"]'));
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+  boxes.forEach(function (b) { b.checked = !!saved[b.id]; });
+  function update() {
+    var done = boxes.filter(function (b) { return b.checked; }).length;
+    document.getElementById('progress-text').textContent = done + ' de ' + boxes.length + ' itens dominados';
+    document.getElementById('progress-bar').style.width = (100 * done / boxes.length) + '%';
+  }
+  function save() {
+    var s = {}; boxes.forEach(function (b) { if (b.checked) s[b.id] = true; });
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  boxes.forEach(function (b) { b.addEventListener('change', function () { save(); update(); }); });
+  document.getElementById('reset').addEventListener('click', function () { boxes.forEach(function (b) { b.checked = false; }); save(); update(); });
+  update();
+})();
+</script>
+</body>
+</html>
