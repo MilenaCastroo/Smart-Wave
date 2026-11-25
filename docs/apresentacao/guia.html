@@ -162,7 +162,7 @@ footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line);
       <label><input type="checkbox" id="c11"><span>os números finais por conjunto e a evolução baseline, gulosa, ILS</span></label>
       <label><input type="checkbox" id="c12"><span>a tabela de calibração e por que força 2 com aceitação de iguais venceu</span></label>
       <label><input type="checkbox" id="c13"><span>a comparação ILS x PLI no mesmo tempo</span></label>
-      <label><input type="checkbox" id="c14"><span>as limitações: a/0010 a 89%, preenchimento aproximado, vizinhança de 1 corredor</span></label>
+      <label><input type="checkbox" id="c14"><span>as limitações: a/0010 a 94% mesmo com 3600 s, preenchimento aproximado, vizinhança de 1 corredor</span></label>
       <label><input type="checkbox" id="c15"><span>a complexidade de um fill e de uma iteração do VND</span></label>
       <label><input type="checkbox" id="c16"><span>como o grupo garante que nenhuma solução entregue é infactível</span></label>
     </div>
@@ -291,15 +291,16 @@ s.a.  LB ≤ Σ_o u_o·x_o ≤ UB                       (tamanho da onda)
         <tr><td>Instâncias</td><td class="r">50 (a: 20, b: 15, x: 15)</td></tr>
         <tr><td>Maior instância</td><td class="r">68.064 pedidos, 483 corredores (conjunto x)</td></tr>
         <tr><td>Soluções factíveis</td><td class="r">50 de 50</td></tr>
-        <tr><td>Média da % da referência</td><td class="r">a 99,30 · b 99,35 · x 99,09 · geral 99,25</td></tr>
-        <tr><td>Soma dos objetivos / soma das referências</td><td class="r">17.658,95 / 17.781,59 = 99,31%</td></tr>
+        <tr><td>Média da % da referência</td><td class="r">a 99,52 · b 99,41 · x 99,09 · geral 99,36</td></tr>
+        <tr><td>Soma dos objetivos / soma das referências</td><td class="r">17.661,29 / 17.781,59 = 99,32%</td></tr>
         <tr><td>Iguais ao melhor conhecido</td><td class="r">24 de 50</td></tr>
-        <tr><td>Pior instância</td><td class="r">a/0010: 15,30 contra 17,11 (89,41%)</td></tr>
+        <tr><td>Pior instância</td><td class="r">a/0010: 16,04 contra 17,11 (93,72%)</td></tr>
         <tr><td>Evolução (média % ref.)</td><td class="r">baseline 7 a 12 · gulosa 90 a 97 · ILS 99</td></tr>
         <tr><td>Busca local no conjunto a (60 s)</td><td class="r">gulosa 89,9 · first 94,2 · best 94,6</td></tr>
         <tr><td>Calibração (23 inst., 60 s)</td><td class="r">VND 95,05 · ILS escolhido 98,22</td></tr>
         <tr><td>Rodada final</td><td class="r">600 s/inst., semente 0, cerca de 8 h 20 min</td></tr>
         <tr><td>Melhoradas pelo ILS na rodada final</td><td class="r">37 (13 mantiveram a da gulosa)</td></tr>
+        <tr><td>Rodadas estendidas (#18)</td><td class="r">3600 s em 6 inst.; melhoraram a/0010 (89,41 → 93,72) e b/0015 (97,47 → 98,43)</td></tr>
         <tr><td>Ganho do fill incremental</td><td class="r">17 vezes (x/0014) e 23 vezes (b/0011)</td></tr>
         <tr><td>PLI provou o ótimo</td><td class="r">18 de 23; soluções entregues batem 16</td></tr>
         <tr><td>Onde o PLI não provou</td><td class="r">ILS melhor em 4 de 5</td></tr>
@@ -328,10 +329,10 @@ s.a.  LB ≤ Σ_o u_o·x_o ≤ UB                       (tamanho da onda)
       <details><summary>Como escolheram os parâmetros do ILS?<span class="who">Graziela</span></summary><div class="ans"><p>Calibração com 23 instâncias (todo o conjunto a e três do b), 60 s cada, variando um parâmetro por vez: força 1, 2 e 4, e aceitar ou não soluções iguais. Força 2 com aceitação de iguais deu 98,22%, contra 95,05% da busca local pura. Força 4 caiu para 96,34%, porque a perturbação forte vira quase um reinício.</p></div></details>
       <details><summary>Por que aceitar soluções de mesmo valor?<span class="who">Graziela</span></summary><div class="ans"><p>O objetivo é uma razão de inteiros, então muitas soluções empatam. Aceitar iguais deixa a caminhada andar por esses platôs até achar uma saída. Na calibração, aceitar só melhoras deu 97,80% contra 98,22%.</p></div></details>
       <details><summary>Como o Dinkelbach prova que achou o ótimo?<span class="who">Aira</span></summary><div class="ans"><p>Para λ igual à melhor razão U*/K*, ele resolve max (U − λK). Se o máximo é 0, nenhuma solução tem razão maior que λ. Como U e K são inteiros, uma razão maior daria F ≥ 1/K*; então, se o limite dual do HiGHS fica abaixo de 0,5/K*, o ótimo está provado.</p></div></details>
-      <details><summary>Qual tempo vocês usaram? É justo comparar?<span class="who">Aira · Rafaela</span></summary><div class="ans"><p>600 s por instância, o tempo do desafio oficial, com semente 0. O professor liberou tempos maiores, desde que informados, e cada solução tem o tempo registrado em <code>solutions/tempos.csv</code>. A comparação ILS x PLI usou o mesmo limite para os dois.</p></div></details>
+      <details><summary>Qual tempo vocês usaram? É justo comparar?<span class="who">Aira · Rafaela</span></summary><div class="ans"><p>600 s por instância, o tempo do desafio oficial, com semente 0. O professor liberou tempos maiores, desde que informados: as 6 instâncias mais fracas rodaram de novo com 3600 s, e duas melhoraram (a/0010 e b/0015). Cada solução tem o tempo registrado em <code>solutions/tempos.csv</code>. A comparação ILS x PLI usou o mesmo limite (600 s) para os dois.</p></div></details>
       <details><summary>Como garantem que nenhuma solução é infactível?<span class="who">todos</span></summary><div class="ans"><p>O fill nunca passa do estoque nem do UB por construção; os solvers só aceitam soluções que atingem o LB; o <code>solve.py</code> com <code>--keep-best</code> só grava solução factível e melhor; e o <code>evaluate.py</code> confere tudo com o checker oficial, sem alterações. Resultado: 50 de 50 factíveis.</p></div></details>
-      <details><summary>Onde vocês ficaram mais longe da referência, e por quê?<span class="who">todos</span></summary><div class="ans"><p>Em a/0010, com 89,41%. A solução usa 30 corredores; com tantos corredores, mexer em um por vez e olhar só 30 candidatos limita o alcance da busca, e o preenchimento guloso pode não escolher os melhores pedidos para aqueles corredores. O PLI achou 16,53 no mesmo tempo, o que confirma que há espaço. Também em a/0013 e a/0014 o PLI provou ótimos um pouco acima do ILS.</p></div></details>
-      <details><summary>Quais são as limitações e o que fariam com mais tempo?<span class="who">todos</span></summary><div class="ans"><p>O preenchimento é aproximado; as vizinhanças mexem em um corredor por vez; os candidatos são limitados a 30 ou 32. Com mais tempo: rodadas mais longas nas instâncias fracas (issue #18), refinar com PLI os pedidos das soluções finais (issue #7) e usar as soluções do PLI onde ele foi melhor.</p></div></details>
+      <details><summary>Onde vocês ficaram mais longe da referência, e por quê?<span class="who">todos</span></summary><div class="ans"><p>Em a/0010, com 93,72% depois de 3600 s (eram 89,41% com 600 s). A solução usa 27 corredores; com tantos corredores, mexer em um por vez e olhar só 30 candidatos limita o alcance da busca, e o preenchimento guloso pode não escolher os melhores pedidos para aqueles corredores. O PLI achou 16,53 em 600 s, acima dos 16,04 do ILS, o que confirma que há espaço. Também em a/0013 e a/0014 o PLI provou ótimos um pouco acima do ILS.</p></div></details>
+      <details><summary>Quais são as limitações e o que fariam com mais tempo?<span class="who">todos</span></summary><div class="ans"><p>O preenchimento é aproximado; as vizinhanças mexem em um corredor por vez; os candidatos são limitados a 30 ou 32. Rodar mais tempo só ajudou onde o ILS ainda melhorava aos 600 s; nas instâncias x em que ele estagnou, o caminho seria outra semente ou uma perturbação mais forte. Com mais tempo de projeto: refinar com PLI os pedidos das soluções finais (issue #7) e usar as soluções do PLI onde ele foi melhor.</p></div></details>
       <details><summary>Como dividiram o trabalho?<span class="who">todos</span></summary><div class="ans"><p>Uma issue por pessoa, com contratos de função combinados antes (<code>fill</code>, <code>construct</code>, <code>improve</code>), para trabalhar em paralelo: Rafaela no preenchimento (#1), Milena na gulosa (#2), Vitória na busca local (#3), Graziela no ILS e na calibração (#4) e Aira no PLI e na comparação (#6). Cada PR foi revisado antes de entrar em <code>development</code>.</p></div></details>
     </div>
   </section>
