@@ -155,12 +155,12 @@ footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line);
   <header class="hero">
     <span class="eyebrow">Análise e Projeto de Algoritmos · Desafio Mercado Livre / SBPO 2025</span>
     <h1>SmartWave: montar uma onda de pedidos coletando muito e andando pouco</h1>
-    <p class="lede">O que o trabalho resolve, até onde ele vai e por que cada escolha foi feita. Os números vêm do repositório: <code>results/resultados.csv</code> (rodada final do ILS, 600 s por instância), <code>results/comparacao_exata.csv</code> e as descrições dos PRs.</p>
+    <p class="lede">O que o trabalho resolve, até onde ele vai e por que cada escolha foi feita. Os números vêm do repositório: <code>results/resultados.csv</code> (rodada final do ILS com 600 s por instância, mais as rodadas estendidas de 3600 s nas 6 instâncias mais fracas), <code>results/comparacao_exata.csv</code> e as descrições dos PRs.</p>
     <div class="stats">
       <div class="stat"><b>50 / 50</b><span>soluções factíveis no checker oficial</span></div>
-      <div class="stat"><b>99,25%</b><span>média da % da referência nas 50 instâncias</span></div>
+      <div class="stat"><b>99,36%</b><span>média da % da referência nas 50 instâncias</span></div>
       <div class="stat"><b>24</b><span>instâncias iguais ao melhor valor conhecido</span></div>
-      <div class="stat"><b>600 s</b><span>por instância, semente 0, cerca de 8 h 20 min no total</span></div>
+      <div class="stat"><b>600 s</b><span>por instância, semente 0, cerca de 8 h 20 min no total; 3600 s nas 6 mais fracas</span></div>
     </div>
   </header>
 
@@ -245,6 +245,7 @@ s.a.  LB ≤ Σ_o u_o·x_o ≤ UB
           <li>Uma solução factível para cada uma das 50 instâncias em <code>solutions/</code>, com o tempo que gerou cada uma em <code>solutions/tempos.csv</code>.</li>
           <li>Avaliação com o checker oficial (<code>evaluate.py</code>) e 49 testes automáticos com pytest.</li>
           <li>Calibração do ILS e comparação ILS x PLI no mesmo tempo.</li>
+          <li>Rodadas estendidas do ILS (3600 s) nas 6 instâncias mais fracas (issue #18).</li>
           <li>Apresentação para a banca (Prof. Marcelo e Diogo).</li>
         </ul>
       </div>
@@ -254,7 +255,6 @@ s.a.  LB ≤ Σ_o u_o·x_o ≤ UB
           <li>Outras meta-heurísticas (AG, SA, GRASP completo): a abordagem foi decidida no início e mantida.</li>
           <li>PLI como solver principal: ele entra só para comparar e provar ótimos nas instâncias pequenas.</li>
           <li>Issue #7 (aberta): refinar com PLI os pedidos das soluções finais.</li>
-          <li>Issue #18 (aberta): rodadas mais longas nas instâncias mais fracas.</li>
           <li>Qualquer mudança no checker ou nos dados oficiais.</li>
         </ul>
       </div>
@@ -263,7 +263,7 @@ s.a.  LB ≤ Σ_o u_o·x_o ≤ UB
         <ul class="clean">
           <li>Nota de solução competitiva: 10 para o melhor grupo, os demais proporcionais.</li>
           <li>Solução infactível vale zero na instância.</li>
-          <li>O professor confirmou que não há limite de tempo, desde que o tempo usado seja informado. O grupo adotou 600 s, o tempo do desafio oficial.</li>
+          <li>O professor confirmou que não há limite de tempo, desde que o tempo usado seja informado. O grupo adotou 600 s, o tempo do desafio oficial, e 3600 s nas rodadas estendidas.</li>
           <li>Entrega em 26/11/2026.</li>
         </ul>
       </div>
@@ -326,6 +326,11 @@ s.a.  LB ≤ Σ_o u_o·x_o ≤ UB
         <div class="body"><p>600 s por instância, semente 0, num só computador, de 23/11 às 23:21 a 24/11 às 07:41. O <code>--keep-best</code> só substitui uma solução se a nova for factível e melhor: 37 melhoraram e 13 mantiveram a da gulosa. Cada solução gravada ganha uma linha em <code>solutions/tempos.csv</code> com solver, semente, limite e tempo usado, como o professor pediu.</p></div>
       </article>
       <article class="decision">
+        <div class="meta"><span class="issue">#18</span><span>solve.py --time-limit 3600</span></div>
+        <h3>Rodadas estendidas nas 6 instâncias mais fracas</h3>
+        <div class="body"><p>3600 s por instância, semente 0 e <code>--keep-best</code>, em 3 processos paralelos (cerca de 2 h), de 24/11 às 23:36 a 25/11 às 01:40. Com a mesma semente, o ILS repete o caminho da rodada de 600 s e só ganha o tempo extra. <strong>Resultado:</strong> melhoraram a/0010 (15,30 para 16,04; 89,41% para 93,72%) e b/0015 (161,93 para 163,53; 97,47% para 98,43%), que ainda melhoravam perto dos 600 s. Em a/0014 a última melhora foi aos 371 s, e em x/0001, x/0008 e x/0011 o ILS estagnou nos primeiros segundos: mais tempo com a mesma semente não muda nada nessas.</p></div>
+      </article>
+      <article class="decision">
         <div class="meta"><span class="issue">#6 · PR #15 e #16</span><span>wop/solvers/exact.py · compare_exact.py</span></div>
         <h3>PLI por Dinkelbach apenas como comparação</h3>
         <div class="body"><p>O professor sugeriu comparar com um método exato no mesmo tempo. O Dinkelbach resolve uma sequência de PLIs lineares no HiGHS, partindo da razão da gulosa, até provar que nenhuma razão maior existe. Pedidos que não cabem no estoque total ou no UB saem do modelo antes. <strong>Conclusão:</strong> o exato prova o ótimo nas instâncias pequenas e médias, mas não termina nas grandes; ali o ILS foi melhor.</p></div>
@@ -344,7 +349,7 @@ s.a.  LB ≤ Σ_o u_o·x_o ≤ UB
 
     <div class="chart-card">
       <h3>Média da % da referência por conjunto, em cada etapa</h3>
-      <p class="sub">Baseline: visita todos os corredores. Gulosa: soluções em <code>solutions/</code> antes do ILS. ILS final: rodada de 600 s com <code>--keep-best</code>.</p>
+      <p class="sub">Baseline: visita todos os corredores. Gulosa: soluções em <code>solutions/</code> antes do ILS. ILS final: rodada de 600 s com <code>--keep-best</code>, mais as rodadas estendidas de 3600 s.</p>
       <div class="legend" aria-hidden="true"><span><i style="background:var(--accent-3)"></i>Baseline</span><span><i style="background:var(--accent-2)"></i>Gulosa</span><span><i style="background:var(--accent)"></i>ILS final</span></div>
       <div class="multiples" id="evo"></div>
     </div>
@@ -362,10 +367,10 @@ s.a.  LB ≤ Σ_o u_o·x_o ≤ UB
     <div class="table-wrap"><table>
       <thead><tr><th>Conjunto</th><th class="r">Média % ref.</th><th class="r">Soma dos objetivos</th><th class="r">Soma das referências</th><th class="r">Iguais à ref.</th></tr></thead>
       <tbody>
-        <tr><td>a (20)</td><td class="r">99,30%</td><td class="r">2.393,42</td><td class="r">2.400,25</td><td class="r">15</td></tr>
-        <tr><td>b (15)</td><td class="r">99,35%</td><td class="r">5.664,86</td><td class="r">5.706,05</td><td class="r">5</td></tr>
+        <tr><td>a (20)</td><td class="r">99,52%</td><td class="r">2.394,16</td><td class="r">2.400,25</td><td class="r">15</td></tr>
+        <tr><td>b (15)</td><td class="r">99,41%</td><td class="r">5.666,46</td><td class="r">5.706,05</td><td class="r">5</td></tr>
         <tr><td>x (15)</td><td class="r">99,09%</td><td class="r">9.600,67</td><td class="r">9.675,29</td><td class="r">4</td></tr>
-        <tr class="hl"><td>Total (50)</td><td class="r">99,25%</td><td class="r">17.658,95</td><td class="r">17.781,59 (99,31%)</td><td class="r">24</td></tr>
+        <tr class="hl"><td>Total (50)</td><td class="r">99,36%</td><td class="r">17.661,29</td><td class="r">17.781,59 (99,32%)</td><td class="r">24</td></tr>
       </tbody>
     </table></div>
 
@@ -385,7 +390,7 @@ s.a.  LB ≤ Σ_o u_o·x_o ≤ UB
     <div class="cols">
       <div class="box"><h3 class="num">18 de 23</h3><p>instâncias em que o PLI provou o ótimo (16 do conjunto a, b/0001 e b/0007), em tempos de 0,02 s a 532 s.</p></div>
       <div class="box"><h3 class="num">16 de 18</h3><p>desses ótimos provados já estão nas soluções entregues. Faltam a/0013 (117,23 contra 117,38) e a/0014 (178,00 contra 181,64).</p></div>
-      <div class="box"><h3 class="num">4 de 5</h3><p>instâncias em que o PLI não provou o ótimo e o ILS foi melhor: a/0005 (177,88 contra 161,45), a/0008, a/0011 e b/0015. A exceção é a/0010 (PLI 16,53, ILS 15,30).</p></div>
+      <div class="box"><h3 class="num">4 de 5</h3><p>instâncias em que o PLI não provou o ótimo e o ILS foi melhor: a/0005 (177,88 contra 161,45), a/0008, a/0011 e b/0015. A exceção é a/0010 (PLI 16,53, ILS 15,30; com 3600 s o ILS chegou a 16,04).</p></div>
     </div>
   </section>
 
@@ -393,9 +398,9 @@ s.a.  LB ≤ Σ_o u_o·x_o ≤ UB
     <span class="aisle-tag" data-n="C07">Limitações</span>
     <h2>Onde ainda há espaço</h2>
     <div class="cols">
-      <div class="box"><h3>a/instance_0010: 89,41%</h3><p>O pior caso. A solução usa 30 corredores para 459 unidades (razão 15,3 contra 17,11 da referência). Com muitos corredores na solução, mexer em um por vez e olhar só 30 candidatos limita o alcance do VND, e o preenchimento guloso pode escolher pedidos que não são os melhores para aqueles corredores.</p></div>
+      <div class="box"><h3>a/instance_0010: 93,72%</h3><p>Ainda o pior caso, mesmo com 3600 s (com 600 s eram 89,41%). A solução usa 27 corredores para 433 unidades (razão 16,04 contra 17,11 da referência). Com muitos corredores na solução, mexer em um por vez e olhar só 30 candidatos limita o alcance do VND, e o preenchimento guloso pode escolher pedidos que não são os melhores para aqueles corredores.</p></div>
       <div class="box"><h3>Preenchimento guloso</h3><p>Para corredores fixos, a mochila é resolvida de forma aproximada. Em a/0013 e a/0014 o PLI provou ótimos um pouco acima do ILS, o que indica perda no preenchimento ou na vizinhança.</p></div>
-      <div class="box"><h3>Próximos passos</h3><p>Rodadas mais longas nas instâncias fracas (issue #18) e refinar com PLI os pedidos das soluções finais (issue #7). Como o PLI já achou soluções melhores em a/0010, a/0013 e a/0014 no mesmo tempo, gravá-las com <code>--keep-best</code> é o ganho mais imediato.</p></div>
+      <div class="box"><h3>Próximos passos</h3><p>Nas instâncias x em que o ILS estagnou (x/0001, x/0008, x/0011), mais tempo não ajudou; o caminho seria outra semente ou uma perturbação mais forte. Refinar com PLI os pedidos das soluções finais (issue #7) também está em aberto. Como o PLI já achou soluções melhores em a/0010 (16,53), a/0013 e a/0014, gravá-las com <code>--keep-best</code> é o ganho mais imediato.</p></div>
     </div>
   </section>
 
@@ -407,7 +412,7 @@ s.a.  LB ≤ Σ_o u_o·x_o ≤ UB
 (function () {
   var fmt = function (v) { return v.toFixed(2).replace('.', ','); };
   // Etapas: baseline (PR #8), gulosa (PR #13, antes do ILS) e ILS final (results/resultados.csv)
-  var evo = { a: [11.57, 89.93, 99.30], b: [7.99, 96.62, 99.35], x: [7.11, 95.65, 99.09] };
+  var evo = { a: [11.57, 89.93, 99.52], b: [7.99, 96.62, 99.41], x: [7.11, 95.65, 99.09] };
   var stages = ['Baseline', 'Gulosa', 'ILS final'];
   var evoEl = document.getElementById('evo');
   Object.keys(evo).forEach(function (ds) {
@@ -423,8 +428,8 @@ s.a.  LB ≤ Σ_o u_o·x_o ≤ UB
 
   // Resultados por instância: [conjunto, nº, objetivo, referência, % ref]
   var rows = [
-    ['a',1,15,15,100],['a',2,2,2,100],['a',3,12,12,100],['a',4,3.5,3.5,100],['a',5,177.875,177.875,100],['a',6,691,691,100],['a',7,392.25,392.25,100],['a',8,161.8125,162.9412,99.31],['a',9,4.4167,4.4167,100],['a',10,15.3,17.1122,89.41],['a',11,16.75,16.85,99.41],['a',12,11.25,11.25,100],['a',13,117.2308,117.3846,99.87],['a',14,178,181.6364,98.0],['a',15,149.3333,149.3333,100],['a',16,85,85,100],['a',17,36.5,36.5,100],['a',18,117.2,117.2,100],['a',19,202,202,100],['a',20,5,5,100],
-    ['b',1,631.5,631.5,100],['b',2,179.9091,180.6364,99.6],['b',3,149.6,149.6,100],['b',4,155.7059,155.9412,99.85],['b',5,368,368,100],['b',6,83.1364,84.0278,98.94],['b',7,108,108,100],['b',8,223.9,227.1,98.59],['b',9,82.5,82.5,100],['b',10,439.6667,444,99.02],['b',11,889.6,898.8,98.98],['b',12,566.9091,567.6364,99.87],['b',13,752,757,99.34],['b',14,872.5,885.1667,98.57],['b',15,161.9333,166.1429,97.47],
+    ['a',1,15,15,100],['a',2,2,2,100],['a',3,12,12,100],['a',4,3.5,3.5,100],['a',5,177.875,177.875,100],['a',6,691,691,100],['a',7,392.25,392.25,100],['a',8,161.8125,162.9412,99.31],['a',9,4.4167,4.4167,100],['a',10,16.037,17.1122,93.72],['a',11,16.75,16.85,99.41],['a',12,11.25,11.25,100],['a',13,117.2308,117.3846,99.87],['a',14,178,181.6364,98.0],['a',15,149.3333,149.3333,100],['a',16,85,85,100],['a',17,36.5,36.5,100],['a',18,117.2,117.2,100],['a',19,202,202,100],['a',20,5,5,100],
+    ['b',1,631.5,631.5,100],['b',2,179.9091,180.6364,99.6],['b',3,149.6,149.6,100],['b',4,155.7059,155.9412,99.85],['b',5,368,368,100],['b',6,83.1364,84.0278,98.94],['b',7,108,108,100],['b',8,223.9,227.1,98.59],['b',9,82.5,82.5,100],['b',10,439.6667,444,99.02],['b',11,889.6,898.8,98.98],['b',12,566.9091,567.6364,99.87],['b',13,752,757,99.34],['b',14,872.5,885.1667,98.57],['b',15,163.5333,166.1429,98.43],
     ['x',1,68.9048,70.8485,97.26],['x',2,217.6667,217.6667,100],['x',3,667.3333,667.6667,99.95],['x',4,200.25,202.75,98.77],['x',5,628.6667,628.6667,100],['x',6,191.8571,191.8571,100],['x',7,114.6154,115.1538,99.53],['x',8,420.1,438.2222,95.86],['x',9,817,819.875,99.65],['x',10,960.125,964.625,99.53],['x',11,1036,1060,97.74],['x',12,1339.6667,1339.6667,100],['x',13,1049,1060.7143,98.9],['x',14,1626.6667,1633.6667,99.57],['x',15,262.8182,263.9091,99.59]
   ];
   var name = function (r) { return r[0] + '/instance_' + String(r[1]).padStart(4, '0'); };
@@ -459,7 +464,7 @@ s.a.  LB ≤ Σ_o u_o·x_o ≤ UB
       '<circle cx="' + xs[i] + '" cy="' + y(r[4]) + '" r="5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/></g>';
   });
   var worst = rows[9];
-  s += '<text x="' + (xs[9] + 10) + '" y="' + (y(worst[4]) + 4) + '" font-size="11" fill="var(--ink)" font-family="JetBrains Mono, monospace">a/0010 · 89,41%</text>';
+  s += '<text x="' + (xs[9] + 10) + '" y="' + (y(worst[4]) + 4) + '" font-size="11" fill="var(--ink)" font-family="JetBrains Mono, monospace">a/0010 · 93,72%</text>';
   s += '</svg>';
   document.getElementById('strip').innerHTML = s;
 
