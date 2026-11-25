@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projeto SmartWave</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: coluna de leitura única com faixas de armazém (etiquetas de corredor) marcando as seções */
+:root {
+  --bg: #F3F6FA; --surface: #FFFFFF; --ink: #0A2342; --muted: #4B5D73; --line: #D4DDE8;
+  --accent: #0E6BA8; --accent-2: #5C9CCB; --accent-3: #A9CBE6; --accent-soft: #E2EEF8;
+  --mark: #B86E00; --mark-soft: #FBEBD2; --good: #2C7A4B; --good-soft: #DDF1E4;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0B1624; --surface: #11213A; --ink: #E4ECF6; --muted: #9EB1C7; --line: #24395A;
+  --accent: #5AA9E0; --accent-2: #3B7DB0; --accent-3: #24557F; --accent-soft: #15304D;
+  --mark: #F2A541; --mark-soft: #3A2A12; --good: #5BC08A; --good-soft: #143A28; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0B1624; --surface: #11213A; --ink: #E4ECF6; --muted: #9EB1C7; --line: #24395A;
+  --accent: #5AA9E0; --accent-2: #3B7DB0; --accent-3: #24557F; --accent-soft: #15304D;
+  --mark: #F2A541; --mark-soft: #3A2A12; --good: #5BC08A; --good-soft: #143A28; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; }
+.wrap { max-width: 980px; margin: 0 auto; }
+.prose { max-width: 70ch; }
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -0.01em; }
+h3 { font-size: 1.15rem; }
+p { margin: 0; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+code, .mono { font-family: var(--f-mono); font-size: 0.88em; }
+code { background: var(--accent-soft); padding: 0.1em 0.35em; border-radius: 4px; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* navegação entre as três páginas */
+.topnav { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; padding-block: 18px; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
+.topnav .brand { font-family: var(--f-display); font-weight: 700; margin-right: auto; letter-spacing: 0.02em; }
+.topnav a { text-decoration: none; color: var(--muted); padding: 4px 0; border-bottom: 2px solid transparent; }
+.topnav a[aria-current="page"] { color: var(--ink); border-color: var(--accent); }
+
+.hero { padding-block: 48px 32px; display: grid; gap: 20px; }
+.eyebrow { font-family: var(--f-mono); font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.lede { font-size: 1.15rem; color: var(--muted); max-width: 62ch; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 8px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 4px; }
+.stat b { font-family: var(--f-display); font-size: 1.9rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 0.88rem; line-height: 1.4; }
+
+section { padding-block: 40px 8px; display: grid; gap: 18px; }
+.aisle-tag { display: inline-flex; align-items: center; gap: 10px; font-family: var(--f-mono); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.aisle-tag::before { content: attr(data-n); background: var(--ink); color: var(--bg); padding: 3px 7px; border-radius: 3px; font-weight: 600; letter-spacing: 0.04em; }
+
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.cols > * { min-width: 0; }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; gap: 8px; align-content: start; }
+.box h3 { font-size: 1.02rem; }
+.box p, .box li { color: var(--muted); font-size: 0.95rem; }
+ul.clean { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+
+.formula { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 16px 20px; font-family: var(--f-mono); font-size: 0.92rem; line-height: 1.8; overflow-x: auto; white-space: pre; }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; background: var(--accent-soft); }
+tr:last-child td { border-bottom: 0; }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+tr.hl td { background: var(--good-soft); font-weight: 600; }
+
+/* exemplo do armazém: instância a/0020 */
+.warehouse { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.wh { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 14px; }
+.wh header { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.wh header b { font-family: var(--f-display); font-size: 1.05rem; }
+.score { font-family: var(--f-mono); font-size: 0.85rem; padding: 3px 8px; border-radius: 4px; background: var(--accent-soft); color: var(--ink); white-space: nowrap; }
+.score.best { background: var(--good-soft); color: var(--good); font-weight: 600; }
+.racks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.rack { border: 1.5px dashed var(--line); border-radius: 6px; padding: 8px 4px; text-align: center; font-family: var(--f-mono); font-size: 0.72rem; color: var(--muted); display: grid; gap: 2px; }
+.rack.on { border: 1.5px solid var(--mark); background: var(--mark-soft); color: var(--ink); }
+.rack strong { font-size: 0.95rem; }
+.orders { display: flex; flex-wrap: wrap; gap: 6px; }
+.order { font-family: var(--f-mono); font-size: 0.75rem; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.order.on { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+.wh .note { font-size: 0.88rem; color: var(--muted); }
+
+/* pipeline em camadas */
+.pipeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; counter-reset: step; }
+.stage { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: grid; gap: 6px; align-content: start; position: relative; }
+.stage .k { font-family: var(--f-mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.stage b { font-family: var(--f-display); }
+.stage p { font-size: 0.86rem; color: var(--muted); line-height: 1.45; }
+.stage code { font-size: 0.78em; }
+.stage.core { border-color: var(--accent); box-shadow: inset 0 3px 0 var(--accent); }
+
+/* registro de decisões */
+.decisions { display: grid; gap: 12px; }
+.decision { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; grid-template-columns: 140px 1fr; gap: 6px 20px; }
+.decision > * { min-width: 0; }
+.decision .meta { font-family: var(--f-mono); font-size: 0.75rem; color: var(--muted); display: grid; gap: 4px; align-content: start; }
+.decision .meta .issue { color: var(--accent); font-weight: 600; }
+.decision h3 { grid-column: 2; }
+.decision .body { grid-column: 2; display: grid; gap: 6px; font-size: 0.95rem; color: var(--muted); }
+.decision .body strong { color: var(--ink); font-weight: 600; }
+@media (max-width: 620px) { .decision { grid-template-columns: 1fr; } .decision h3, .decision .body { grid-column: 1; } }
+
+/* gráficos */
+.chart-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; gap: 12px; }
+.chart-card h3 { font-size: 1rem; }
+.chart-card .sub { color: var(--muted); font-size: 0.88rem; }
+.multiples { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 22px; }
+.panel { display: grid; gap: 8px; min-width: 0; }
+.panel-title { font-family: var(--f-mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.barrow { display: grid; grid-template-columns: 74px 1fr 58px; gap: 8px; align-items: center; font-size: 0.82rem; }
+.barrow .lbl { color: var(--muted); }
+.barrow .val { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--f-mono); font-size: 0.8rem; }
+.track { height: 14px; border-radius: 0 4px 4px 0; position: relative; background: linear-gradient(to right, var(--line) 1px, transparent 1px) 0 0 / 25% 100%; }
+.fill { height: 100%; border-radius: 0 4px 4px 0; }
+.fill.s1 { background: var(--accent-3); } .fill.s2 { background: var(--accent-2); } .fill.s3 { background: var(--accent); }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.82rem; color: var(--muted); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+#strip { width: 100%; overflow-x: auto; }
+#strip svg { display: block; min-width: 640px; width: 100%; height: auto; }
+.tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--bg); font-family: var(--f-mono); font-size: 0.75rem; padding: 6px 9px; border-radius: 5px; line-height: 1.4; z-index: 20; }
+details.tablev summary { cursor: pointer; color: var(--accent); font-size: 0.9rem; }
+details.tablev[open] summary { margin-bottom: 10px; }
+
+.callout { border: 1px solid var(--mark); background: var(--mark-soft); border-radius: 10px; padding: 16px 20px; display: grid; gap: 6px; }
+.callout b { font-family: var(--f-display); }
+.callout p { font-size: 0.95rem; }
+footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; }
+@media (prefers-reduced-motion: no-preference) { .fill { transition: width 0.6s ease; } }
+</style>
+<style>body { margin: 0; } [hidden] { display: none !important; } img { max-width: 100%; }</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="topnav" aria-label="Páginas do material">
+    <span class="brand">SmartWave</span>
+    <a href="projeto.html" aria-current="page">O projeto</a>
+    <a href="guia.html" data-link="guia">Guia de estudos</a>
+    <a href="roteiro.html" data-link="roteiro">Roteiro da apresentação</a>
+  </nav>
+
+  <header class="hero">
+    <span class="eyebrow">Análise e Projeto de Algoritmos · Desafio Mercado Livre / SBPO 2025</span>
+    <h1>SmartWave: montar uma onda de pedidos coletando muito e andando pouco</h1>
+    <p class="lede">O que o trabalho resolve, até onde ele vai e por que cada escolha foi feita. Os números vêm do repositório: <code>results/resultados.csv</code> (rodada final do ILS, 600 s por instância), <code>results/comparacao_exata.csv</code> e as descrições dos PRs.</p>
+    <div class="stats">
+      <div class="stat"><b>50 / 50</b><span>soluções factíveis no checker oficial</span></div>
+      <div class="stat"><b>99,25%</b><span>média da % da referência nas 50 instâncias</span></div>
+      <div class="stat"><b>24</b><span>instâncias iguais ao melhor valor conhecido</span></div>
+      <div class="stat"><b>600 s</b><span>por instância, semente 0, cerca de 8 h 20 min no total</span></div>
+    </div>
+  </header>
+
+  <section id="problema">
+    <span class="aisle-tag" data-n="C01">O problema</span>
+    <h2>Wave Order Picking</h2>
+    <div class="prose" style="display:grid;gap:12px">
+      <p>Um armazém tem <strong>corredores</strong>, cada um com estoque de vários itens, e recebe <strong>pedidos</strong> de clientes, cada um com algumas unidades de alguns itens. Uma <strong>onda</strong> (wave) é um subconjunto de pedidos coletados juntos, visitando um subconjunto de corredores. São duas decisões ao mesmo tempo: quais pedidos entram e quais corredores são visitados.</p>
+      <p>O objetivo é a <strong>produtividade</strong>: total de unidades coletadas dividido pelo número de corredores visitados. Duas restrições precisam valer, e uma solução que viola qualquer uma vale zero na instância.</p>
+    </div>
+    <div class="cols">
+      <div class="box"><h3>Limites da onda</h3><p>O total de unidades fica entre <code>LB</code> e <code>UB</code>, que vêm na instância.</p></div>
+      <div class="box"><h3>Estoque por item</h3><p>Para cada item, a soma pedida pelos pedidos da onda não passa do estoque somado dos corredores visitados.</p></div>
+      <div class="box"><h3>Validação</h3><p>Toda solução é conferida com o <code>tools/checker.py</code> oficial, sem alterações.</p></div>
+    </div>
+    <h3 style="margin-top:8px">Modelo matemático</h3>
+    <div class="formula">x_o = 1 se o pedido o entra na onda      y_a = 1 se o corredor a é visitado
+u_o = unidades do pedido o              q_oi = unidades do item i no pedido o
+s_ai = estoque do item i no corredor a
+
+max   Σ_o u_o·x_o  /  Σ_a y_a
+s.a.  LB ≤ Σ_o u_o·x_o ≤ UB
+      Σ_o q_oi·x_o ≤ Σ_a s_ai·y_a      para todo item i
+      Σ_a y_a ≥ 1,   x, y binárias</div>
+    <p class="prose" style="color:var(--muted)">O objetivo é uma <strong style="color:var(--ink)">fração</strong> de duas somas de variáveis, então não é linear e não entra direto num PLI. É por isso que a comparação exata usa o método de Dinkelbach (seção de resultados).</p>
+
+    <h3 style="margin-top:8px">Tamanho das instâncias oficiais</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Conjunto</th><th class="r">Instâncias</th><th class="r">Pedidos</th><th class="r">Itens</th><th class="r">Corredores</th></tr></thead>
+      <tbody>
+        <tr><td>a</td><td class="r">20</td><td class="r">5 a 12.402</td><td class="r">5 a 10.974</td><td class="r">5 a 413</td></tr>
+        <tr><td>b</td><td class="r">15</td><td class="r">1.841 a 45.112</td><td class="r">1.621 a 37.820</td><td class="r">163 a 483</td></tr>
+        <tr><td>x</td><td class="r">15</td><td class="r">1.949 a 68.064</td><td class="r">2.485 a 54.106</td><td class="r">164 a 483</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="exemplo">
+    <span class="aisle-tag" data-n="C02">Exemplo</span>
+    <h2>A menor instância, a/instance_0020</h2>
+    <p class="prose" style="color:var(--muted)">5 pedidos, 5 itens, 5 corredores, <code>LB = 5</code> e <code>UB = 12</code>. Os corredores visitados aparecem destacados, assim como os pedidos escolhidos.</p>
+    <div class="warehouse">
+      <article class="wh">
+        <header><b>Solução ingênua</b><span class="score">10 / 5 = 2,0</span></header>
+        <div class="racks" aria-label="Corredores 0 a 4, todos visitados">
+          <div class="rack on"><span>corr.</span><strong>0</strong></div>
+          <div class="rack on"><span>corr.</span><strong>1</strong></div>
+          <div class="rack on"><span>corr.</span><strong>2</strong></div>
+          <div class="rack on"><span>corr.</span><strong>3</strong></div>
+          <div class="rack on"><span>corr.</span><strong>4</strong></div>
+        </div>
+        <div class="orders">
+          <span class="order on">P0 · 4 un.</span><span class="order on">P1 · 2 un.</span><span class="order on">P2 · 3 un.</span><span class="order">P3 · 5 un.</span><span class="order on">P4 · 1 un.</span>
+        </div>
+        <p class="note">Visita tudo e pega os pedidos pela ordem do índice enquanto cabem no UB: P3 ficaria com 14 unidades (acima de 12) e é pulado. É o que o solver <code>baseline</code> faz.</p>
+      </article>
+      <article class="wh">
+        <header><b>Solução ótima</b><span class="score best">5 / 1 = 5,0</span></header>
+        <div class="racks" aria-label="Só o corredor 4 visitado">
+          <div class="rack"><span>corr.</span><strong>0</strong></div>
+          <div class="rack"><span>corr.</span><strong>1</strong></div>
+          <div class="rack"><span>corr.</span><strong>2</strong></div>
+          <div class="rack"><span>corr.</span><strong>3</strong></div>
+          <div class="rack on"><span>corr.</span><strong>4</strong></div>
+        </div>
+        <div class="orders">
+          <span class="order">P0 · 4 un.</span><span class="order on">P1 · 2 un.</span><span class="order on">P2 · 3 un.</span><span class="order">P3 · 5 un.</span><span class="order">P4 · 1 un.</span>
+        </div>
+        <p class="note">Só o corredor 4 atende P1 (itens 1 e 3) e P2 (item 2 e duas do item 4), somando 5 unidades. P0 e P3 pedem o item 0, que o corredor 4 não tem; P4 disputaria a única unidade do item 1 com P1.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="escopo">
+    <span class="aisle-tag" data-n="C03">Escopo</span>
+    <h2>O que o trabalho entrega e o que fica de fora</h2>
+    <div class="cols">
+      <div class="box">
+        <h3>Dentro do escopo</h3>
+        <ul class="clean">
+          <li>Pacote Python <code>wop</code> com leitura, validação, preenchimento de pedidos e cinco solvers (<code>baseline</code>, <code>greedy</code>, <code>local_search</code>, <code>ils</code>, <code>exact</code>).</li>
+          <li>Uma solução factível para cada uma das 50 instâncias em <code>solutions/</code>, com o tempo que gerou cada uma em <code>solutions/tempos.csv</code>.</li>
+          <li>Avaliação com o checker oficial (<code>evaluate.py</code>) e 49 testes automáticos com pytest.</li>
+          <li>Calibração do ILS e comparação ILS x PLI no mesmo tempo.</li>
+          <li>Apresentação para a banca (Prof. Marcelo e Diogo).</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>Fora do escopo ou opcional</h3>
+        <ul class="clean">
+          <li>Outras meta-heurísticas (AG, SA, GRASP completo): a abordagem foi decidida no início e mantida.</li>
+          <li>PLI como solver principal: ele entra só para comparar e provar ótimos nas instâncias pequenas.</li>
+          <li>Issue #7 (aberta): refinar com PLI os pedidos das soluções finais.</li>
+          <li>Issue #18 (aberta): rodadas mais longas nas instâncias mais fracas.</li>
+          <li>Qualquer mudança no checker ou nos dados oficiais.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>Regras do jogo</h3>
+        <ul class="clean">
+          <li>Nota de solução competitiva: 10 para o melhor grupo, os demais proporcionais.</li>
+          <li>Solução infactível vale zero na instância.</li>
+          <li>O professor confirmou que não há limite de tempo, desde que o tempo usado seja informado. O grupo adotou 600 s, o tempo do desafio oficial.</li>
+          <li>Entrega em 26/11/2026.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="arquitetura">
+    <span class="aisle-tag" data-n="C04">Arquitetura</span>
+    <h2>Busca nos corredores, preenchimento nos pedidos</h2>
+    <p class="prose" style="color:var(--muted)">Há no máximo 483 corredores e até 68 mil pedidos. Por isso a busca mexe só nos corredores, e um preenchimento rápido escolhe os pedidos para cada conjunto de corredores. Cada camada já entrega soluções válidas sozinha e usa a anterior por um contrato fixo.</p>
+    <div class="pipeline">
+      <div class="stage"><span class="k">Base</span><b>Instance e Solution</b><p>Lê a instância, calcula o objetivo, confere as restrições e grava no formato oficial.</p><code>wop/instance.py</code><code>wop/solution.py</code></div>
+      <div class="stage core"><span class="k">Issue #1 · núcleo</span><b>OrderFiller</b><p>Corredores fixos viram estoque fixo; escolhe os pedidos de forma gulosa e incremental.</p><code>fill(aisles)</code></div>
+      <div class="stage"><span class="k">Issue #2</span><b>Gulosa</b><p>Adiciona corredores pelo maior ganho e guarda a melhor razão vista.</p><code>construct(...)</code></div>
+      <div class="stage"><span class="k">Issue #3</span><b>Busca local VND</b><p>Remove, troca e adiciona corredores enquanto houver melhora.</p><code>improve(...)</code></div>
+      <div class="stage"><span class="k">Issue #4</span><b>ILS</b><p>Perturba, aplica o VND, aceita se não piorar e repete até o tempo acabar.</p><code>ILSSolver</code></div>
+      <div class="stage"><span class="k">Issue #6 · opcional</span><b>PLI exato</b><p>Dinkelbach com HiGHS, para comparar no mesmo tempo.</p><code>ExactSolver</code></div>
+    </div>
+    <p class="prose" style="color:var(--muted);font-size:0.95rem">Dependências em uma só direção: <code>instance</code> ← <code>solution</code> ← <code>filling</code> ← <code>solvers</code>. Solvers não leem nem gravam arquivos; quem faz isso são os scripts <code>solve.py</code> e <code>evaluate.py</code>. Todo solver herda de <code>Solver</code>, respeita <code>time_left()</code> e é registrado em <code>SOLVERS</code>.</p>
+  </section>
+
+  <section id="decisoes">
+    <span class="aisle-tag" data-n="C05">Decisões</span>
+    <h2>Escolhas feitas ao longo do projeto</h2>
+    <p class="prose" style="color:var(--muted)">Em ordem cronológica, com o motivo e o dado que sustentou cada uma.</p>
+    <div class="decisions">
+      <article class="decision">
+        <div class="meta"><span class="issue">Início</span><span>CLAUDE.md, README</span></div>
+        <h3>Meta-heurística sobre os corredores, com pedidos preenchidos por uma gulosa</h3>
+        <div class="body"><p>O espaço de corredores é pequeno (até 483) e o de pedidos é enorme (até 68.064). Fixados os corredores, o estoque fica fixo e escolher pedidos vira uma mochila, que uma gulosa resolve rápido. <strong>Resultado:</strong> toda a busca opera num espaço pequeno, e o resto do projeto se organiza em camadas.</p></div>
+      </article>
+      <article class="decision">
+        <div class="meta"><span class="issue">#1 · PR #8 e #9</span><span>wop/filling.py</span></div>
+        <h3>Critério "mais unidades primeiro" no preenchimento</h3>
+        <div class="body"><p>Três critérios foram medidos em 1.000 conjuntos sorteados (20 por instância): "mais unidades primeiro" e "unidades por item distinto" empataram com objetivo médio de 90,75 e 423 soluções factíveis; "unidades por unidade de item escasso" teve 90,49 e falhou no teste da instância 20. <strong>Ficou</strong> o primeiro, que é também o mais simples. Com "menos unidades primeiro", o pedido 4 pegaria a única unidade do item 1 antes do pedido 1 e a onda ficaria abaixo do LB.</p></div>
+      </article>
+      <article class="decision">
+        <div class="meta"><span class="issue">#1 · PR #9</span><span>MAX_INCREMENTAL_CHANGES = 4</span></div>
+        <h3>Preenchimento incremental escondido dentro de <code>fill</code></h3>
+        <div class="body"><p>Quando mudam até 4 corredores em relação à chamada anterior, o <code>fill</code> ajusta só o que mudou: atualiza o estoque, retira pedidos dos itens que ficaram negativos (dos menos prioritários para os mais) e tenta incluir os pedidos que agora podem caber. <strong>Ganho:</strong> 35,0 ms para 2,10 ms em x/instance_0014 (17 vezes) e 20,3 ms para 0,88 ms em b/instance_0011 (23 vezes). <strong>Custo:</strong> o resultado pode diferir do preenchimento do zero, em média menos de 0,3%. Uma primeira versão esquecia os pedidos barrados só pelo UB e perdia 4% em b/instance_0001; o bug foi corrigido e ganhou teste próprio.</p></div>
+      </article>
+      <article class="decision">
+        <div class="meta"><span class="issue">#2 · PR #10</span><span>wop/solvers/greedy.py</span></div>
+        <h3>Gulosa que guarda a melhor razão do caminho e para pela poda UB/k</h3>
+        <div class="body"><p>A cada passo avalia até 32 corredores pré-selecionados pelo estoque útil aos pedidos que ainda estão de fora. Como a razão sobe e depois cai, a gulosa devolve a melhor solução factível vista, e não a última. Com k corredores o objetivo nunca passa de UB/k, então ela para quando esse teto não supera a melhor. Com <code>alpha &gt; 0</code> sorteia entre os bons candidatos (lista restrita, como no GRASP) para gerar partidas diferentes ao ILS. Antes de avaliar cada candidato, volta o filler ao conjunto base, para um candidato não influenciar o seguinte. <strong>Resultado:</strong> 89,93% (a), 96,62% (b) e 95,65% (x) da referência.</p></div>
+      </article>
+      <article class="decision">
+        <div class="meta"><span class="issue">#3 · PR #11 e #12</span><span>wop/solvers/local_search.py</span></div>
+        <h3>VND com remover, trocar e adicionar, em best improvement</h3>
+        <div class="body"><p>A ordem vai da vizinhança mais barata e com maior potencial (remover um corredor aumenta a razão se as unidades se mantêm) para a mais cara. Troca e adição testam só os 30 corredores mais promissores, e a poda UB/k' descarta vizinhanças inteiras sem chamar o <code>fill</code>. No dataset a com 60 s: gulosa 89,9%, first improvement 94,2% e <strong>best improvement 94,6%</strong>. A checagem completa de factibilidade custava cerca de 85% do tempo; como o <code>fill</code> já respeita estoque e UB, basta conferir o LB.</p></div>
+      </article>
+      <article class="decision">
+        <div class="meta"><span class="issue">#4 · PR #13</span><span>wop/solvers/ils.py · calibrate_ils.py</span></div>
+        <h3>ILS calibrado: força 2 e aceitação de soluções iguais</h3>
+        <div class="body"><p>A perturbação retira até <code>strength</code> corredores sorteados e adiciona 1 corredor de fora; a aceitação com <code>accept_equal</code> deixa a caminhada andar por platôs. A partida usa a gulosa com <code>alpha = 0,3</code>. Os parâmetros saíram de uma calibração com 23 instâncias e 60 s cada (tabela abaixo). Depois, reaproveitar um único <code>OrderFiller</code> no laço economizou cerca de 15% do tempo, sem mudar o resultado para a mesma semente.</p></div>
+      </article>
+      <article class="decision">
+        <div class="meta"><span class="issue">#14 · PR #17</span><span>solve.py --keep-best</span></div>
+        <h3>Rodada final com tempo registrado e <code>--keep-best</code></h3>
+        <div class="body"><p>600 s por instância, semente 0, num só computador, de 23/11 às 23:21 a 24/11 às 07:41. O <code>--keep-best</code> só substitui uma solução se a nova for factível e melhor: 37 melhoraram e 13 mantiveram a da gulosa. Cada solução gravada ganha uma linha em <code>solutions/tempos.csv</code> com solver, semente, limite e tempo usado, como o professor pediu.</p></div>
+      </article>
+      <article class="decision">
+        <div class="meta"><span class="issue">#6 · PR #15 e #16</span><span>wop/solvers/exact.py · compare_exact.py</span></div>
+        <h3>PLI por Dinkelbach apenas como comparação</h3>
+        <div class="body"><p>O professor sugeriu comparar com um método exato no mesmo tempo. O Dinkelbach resolve uma sequência de PLIs lineares no HiGHS, partindo da razão da gulosa, até provar que nenhuma razão maior existe. Pedidos que não cabem no estoque total ou no UB saem do modelo antes. <strong>Conclusão:</strong> o exato prova o ótimo nas instâncias pequenas e médias, mas não termina nas grandes; ali o ILS foi melhor.</p></div>
+      </article>
+      <article class="decision">
+        <div class="meta"><span class="issue">Processo</span><span>CONTRIBUTING.md</span></div>
+        <h3>Contratos fixos entre as issues e trabalho em ondas</h3>
+        <div class="body"><p>As assinaturas <code>fill</code>, <code>construct</code> e <code>improve</code> foram combinadas antes do código, então cada integrante pôde trabalhar em paralelo na própria branch. O caminho crítico era #1 → #3 → #4 → #14 → #5. Commits no padrão Conventional Commits, PR para <code>development</code> com revisão, e nenhuma solução infactível em <code>solutions/</code>.</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="resultados">
+    <span class="aisle-tag" data-n="C06">Resultados</span>
+    <h2>Da solução trivial a 99% da referência</h2>
+
+    <div class="chart-card">
+      <h3>Média da % da referência por conjunto, em cada etapa</h3>
+      <p class="sub">Baseline: visita todos os corredores. Gulosa: soluções em <code>solutions/</code> antes do ILS. ILS final: rodada de 600 s com <code>--keep-best</code>.</p>
+      <div class="legend" aria-hidden="true"><span><i style="background:var(--accent-3)"></i>Baseline</span><span><i style="background:var(--accent-2)"></i>Gulosa</span><span><i style="background:var(--accent)"></i>ILS final</span></div>
+      <div class="multiples" id="evo"></div>
+    </div>
+
+    <div class="chart-card">
+      <h3>% da referência em cada uma das 50 instâncias (ILS final)</h3>
+      <p class="sub">Eixo de 88% a 100%. Passe o mouse ou o dedo num ponto para ver a instância.</p>
+      <div id="strip" role="img" aria-label="Gráfico de pontos com a porcentagem da referência por instância"></div>
+      <details class="tablev">
+        <summary>Ver como tabela</summary>
+        <div class="table-wrap"><table id="tbl50"><thead><tr><th>Instância</th><th class="r">Objetivo</th><th class="r">Referência</th><th class="r">% ref.</th></tr></thead><tbody></tbody></table></div>
+      </details>
+    </div>
+
+    <div class="table-wrap"><table>
+      <thead><tr><th>Conjunto</th><th class="r">Média % ref.</th><th class="r">Soma dos objetivos</th><th class="r">Soma das referências</th><th class="r">Iguais à ref.</th></tr></thead>
+      <tbody>
+        <tr><td>a (20)</td><td class="r">99,30%</td><td class="r">2.393,42</td><td class="r">2.400,25</td><td class="r">15</td></tr>
+        <tr><td>b (15)</td><td class="r">99,35%</td><td class="r">5.664,86</td><td class="r">5.706,05</td><td class="r">5</td></tr>
+        <tr><td>x (15)</td><td class="r">99,09%</td><td class="r">9.600,67</td><td class="r">9.675,29</td><td class="r">4</td></tr>
+        <tr class="hl"><td>Total (50)</td><td class="r">99,25%</td><td class="r">17.658,95</td><td class="r">17.781,59 (99,31%)</td><td class="r">24</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 style="margin-top:12px">Calibração do ILS (23 instâncias, 60 s cada)</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Configuração</th><th class="r">Média % ref.</th><th class="r">Soma dos objetivos</th></tr></thead>
+      <tbody>
+        <tr><td>Busca local VND pura</td><td class="r">95,05%</td><td class="r">3.231,54</td></tr>
+        <tr class="hl"><td>ILS base: força 2, aceita iguais (escolhida)</td><td class="r">98,22%</td><td class="r">3.267,11</td></tr>
+        <tr><td>ILS fraca: força 1, aceita iguais</td><td class="r">97,94%</td><td class="r">3.261,69</td></tr>
+        <tr><td>ILS só melhora: força 2, não aceita iguais</td><td class="r">97,80%</td><td class="r">3.264,49</td></tr>
+        <tr><td>ILS forte: força 4, aceita iguais</td><td class="r">96,34%</td><td class="r">3.242,72</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 style="margin-top:12px">ILS x PLI com o mesmo tempo (600 s, 23 instâncias)</h3>
+    <div class="cols">
+      <div class="box"><h3 class="num">18 de 23</h3><p>instâncias em que o PLI provou o ótimo (16 do conjunto a, b/0001 e b/0007), em tempos de 0,02 s a 532 s.</p></div>
+      <div class="box"><h3 class="num">16 de 18</h3><p>desses ótimos provados já estão nas soluções entregues. Faltam a/0013 (117,23 contra 117,38) e a/0014 (178,00 contra 181,64).</p></div>
+      <div class="box"><h3 class="num">4 de 5</h3><p>instâncias em que o PLI não provou o ótimo e o ILS foi melhor: a/0005 (177,88 contra 161,45), a/0008, a/0011 e b/0015. A exceção é a/0010 (PLI 16,53, ILS 15,30).</p></div>
+    </div>
+  </section>
+
+  <section id="limites">
+    <span class="aisle-tag" data-n="C07">Limitações</span>
+    <h2>Onde ainda há espaço</h2>
+    <div class="cols">
+      <div class="box"><h3>a/instance_0010: 89,41%</h3><p>O pior caso. A solução usa 30 corredores para 459 unidades (razão 15,3 contra 17,11 da referência). Com muitos corredores na solução, mexer em um por vez e olhar só 30 candidatos limita o alcance do VND, e o preenchimento guloso pode escolher pedidos que não são os melhores para aqueles corredores.</p></div>
+      <div class="box"><h3>Preenchimento guloso</h3><p>Para corredores fixos, a mochila é resolvida de forma aproximada. Em a/0013 e a/0014 o PLI provou ótimos um pouco acima do ILS, o que indica perda no preenchimento ou na vizinhança.</p></div>
+      <div class="box"><h3>Próximos passos</h3><p>Rodadas mais longas nas instâncias fracas (issue #18) e refinar com PLI os pedidos das soluções finais (issue #7). Como o PLI já achou soluções melhores em a/0010, a/0013 e a/0014 no mesmo tempo, gravá-las com <code>--keep-best</code> é o ganho mais imediato.</p></div>
+    </div>
+  </section>
+
+  <footer>SmartWave · Rafaela, Vitória, Milena, Graziela e Aira · UNIPAMPA, Análise e Projeto de Algoritmos, 2026.</footer>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+(function () {
+  var fmt = function (v) { return v.toFixed(2).replace('.', ','); };
+  // Etapas: baseline (PR #8), gulosa (PR #13, antes do ILS) e ILS final (results/resultados.csv)
+  var evo = { a: [11.57, 89.93, 99.30], b: [7.99, 96.62, 99.35], x: [7.11, 95.65, 99.09] };
+  var stages = ['Baseline', 'Gulosa', 'ILS final'];
+  var evoEl = document.getElementById('evo');
+  Object.keys(evo).forEach(function (ds) {
+    var p = document.createElement('div'); p.className = 'panel';
+    var h = '<div class="panel-title">Conjunto ' + ds + '</div>';
+    evo[ds].forEach(function (v, i) {
+      h += '<div class="barrow" tabindex="0" data-tip="Conjunto ' + ds + ' · ' + stages[i] + ': ' + fmt(v) + '% da referência">' +
+        '<span class="lbl">' + stages[i] + '</span><div class="track"><div class="fill s' + (i + 1) + '" style="width:' + v + '%"></div></div>' +
+        '<span class="val">' + fmt(v) + '%</span></div>';
+    });
+    p.innerHTML = h; evoEl.appendChild(p);
+  });
+
+  // Resultados por instância: [conjunto, nº, objetivo, referência, % ref]
+  var rows = [
+    ['a',1,15,15,100],['a',2,2,2,100],['a',3,12,12,100],['a',4,3.5,3.5,100],['a',5,177.875,177.875,100],['a',6,691,691,100],['a',7,392.25,392.25,100],['a',8,161.8125,162.9412,99.31],['a',9,4.4167,4.4167,100],['a',10,15.3,17.1122,89.41],['a',11,16.75,16.85,99.41],['a',12,11.25,11.25,100],['a',13,117.2308,117.3846,99.87],['a',14,178,181.6364,98.0],['a',15,149.3333,149.3333,100],['a',16,85,85,100],['a',17,36.5,36.5,100],['a',18,117.2,117.2,100],['a',19,202,202,100],['a',20,5,5,100],
+    ['b',1,631.5,631.5,100],['b',2,179.9091,180.6364,99.6],['b',3,149.6,149.6,100],['b',4,155.7059,155.9412,99.85],['b',5,368,368,100],['b',6,83.1364,84.0278,98.94],['b',7,108,108,100],['b',8,223.9,227.1,98.59],['b',9,82.5,82.5,100],['b',10,439.6667,444,99.02],['b',11,889.6,898.8,98.98],['b',12,566.9091,567.6364,99.87],['b',13,752,757,99.34],['b',14,872.5,885.1667,98.57],['b',15,161.9333,166.1429,97.47],
+    ['x',1,68.9048,70.8485,97.26],['x',2,217.6667,217.6667,100],['x',3,667.3333,667.6667,99.95],['x',4,200.25,202.75,98.77],['x',5,628.6667,628.6667,100],['x',6,191.8571,191.8571,100],['x',7,114.6154,115.1538,99.53],['x',8,420.1,438.2222,95.86],['x',9,817,819.875,99.65],['x',10,960.125,964.625,99.53],['x',11,1036,1060,97.74],['x',12,1339.6667,1339.6667,100],['x',13,1049,1060.7143,98.9],['x',14,1626.6667,1633.6667,99.57],['x',15,262.8182,263.9091,99.59]
+  ];
+  var name = function (r) { return r[0] + '/instance_' + String(r[1]).padStart(4, '0'); };
+  var tb = document.querySelector('#tbl50 tbody'), tbh = '';
+  rows.forEach(function (r) { tbh += '<tr><td class="mono">' + name(r) + '</td><td class="r">' + String(r[2]).replace('.', ',') + '</td><td class="r">' + String(r[3]).replace('.', ',') + '</td><td class="r">' + fmt(r[4]) + '%</td></tr>'; });
+  tb.innerHTML = tbh;
+
+  var W = 960, H = 260, L = 48, R = 12, T = 16, B = 44, gap = 26;
+  var y = function (v) { return T + (100 - v) / 12 * (H - T - B); };
+  var n = rows.length, plotW = W - L - R - 2 * gap, step = plotW / n;
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">';
+  [88, 92, 96, 100].forEach(function (t) {
+    s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(t) + '" y2="' + y(t) + '" stroke="var(--line)" stroke-width="1"/>';
+    s += '<text x="' + (L - 8) + '" y="' + (y(t) + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)" font-family="JetBrains Mono, monospace">' + t + '%</text>';
+  });
+  var xs = [], groupStart = {}, groupEnd = {};
+  rows.forEach(function (r, i) {
+    var g = r[0] === 'a' ? 0 : r[0] === 'b' ? 1 : 2;
+    var cx = L + g * gap + step * (i + 0.5);
+    xs.push(cx);
+    if (groupStart[r[0]] === undefined) groupStart[r[0]] = cx;
+    groupEnd[r[0]] = cx;
+  });
+  ['a', 'b', 'x'].forEach(function (g) {
+    var mid = (groupStart[g] + groupEnd[g]) / 2;
+    s += '<text x="' + mid + '" y="' + (H - 14) + '" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="JetBrains Mono, monospace">conjunto ' + g + '</text>';
+    s += '<line x1="' + (groupStart[g] - 6) + '" x2="' + (groupEnd[g] + 6) + '" y1="' + (H - B + 10) + '" y2="' + (H - B + 10) + '" stroke="var(--muted)" stroke-width="1"/>';
+  });
+  rows.forEach(function (r, i) {
+    var tip = name(r) + ' · ' + fmt(r[4]) + '% (obj. ' + String(r[2]).replace('.', ',') + ' de ' + String(r[3]).replace('.', ',') + ')';
+    s += '<g class="dot" data-tip="' + tip + '" tabindex="0"><circle cx="' + xs[i] + '" cy="' + y(r[4]) + '" r="12" fill="transparent"/>' +
+      '<circle cx="' + xs[i] + '" cy="' + y(r[4]) + '" r="5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/></g>';
+  });
+  var worst = rows[9];
+  s += '<text x="' + (xs[9] + 10) + '" y="' + (y(worst[4]) + 4) + '" font-size="11" fill="var(--ink)" font-family="JetBrains Mono, monospace">a/0010 · 89,41%</text>';
+  s += '</svg>';
+  document.getElementById('strip').innerHTML = s;
+
+  var tipEl = document.getElementById('tip');
+  function show(e, el) {
+    tipEl.textContent = el.getAttribute('data-tip'); tipEl.hidden = false;
+    var r = el.getBoundingClientRect();
+    var x = (e && e.clientX) ? e.clientX : r.left + r.width / 2, yy = (e && e.clientY) ? e.clientY : r.top;
+    var tw = tipEl.offsetWidth;
+    tipEl.style.left = Math.max(8, Math.min(window.innerWidth - tw - 8, x - tw / 2)) + 'px';
+    tipEl.style.top = Math.max(8, yy - 44) + 'px';
+  }
+  function hide() { tipEl.hidden = true; }
+  document.querySelectorAll('[data-tip]').forEach(function (el) {
+    el.addEventListener('pointerenter', function (e) { show(e, el); });
+    el.addEventListener('pointermove', function (e) { show(e, el); });
+    el.addEventListener('pointerleave', hide);
+    el.addEventListener('focus', function () { show(null, el); });
+    el.addEventListener('blur', hide);
+  });
+})();
+</script>
+</body>
+</html>
