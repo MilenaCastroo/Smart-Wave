@@ -157,11 +157,12 @@ footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line);
       <label><input type="checkbox" id="c8"><span>o VND: remover, trocar, adicionar; best improvement; poda UB/k'</span></label>
       <label><input type="checkbox" id="c9"><span>o ILS: solução inicial, perturbação, busca local, aceitação, critério de parada</span></label>
       <label><input type="checkbox" id="c10"><span>o Dinkelbach e como ele prova o ótimo</span></label>
+      <label><input type="checkbox" id="c17"><span>o refinamento com PLI: por que, com os corredores fixos, o objetivo fica linear e vira uma mochila exata</span></label>
       <span class="group-title">Resultados e crítica</span>
-      <label><input type="checkbox" id="c11"><span>os números finais por conjunto e a evolução baseline, gulosa, ILS</span></label>
+      <label><input type="checkbox" id="c11"><span>os números finais por conjunto e a evolução baseline, gulosa, ILS e refinamento</span></label>
       <label><input type="checkbox" id="c12"><span>a tabela de calibração e por que força 2 com aceitação de iguais venceu</span></label>
       <label><input type="checkbox" id="c13"><span>a comparação ILS x PLI no mesmo tempo</span></label>
-      <label><input type="checkbox" id="c14"><span>as limitações: a/0010 a 94% mesmo com 3600 s, preenchimento aproximado, vizinhança de 1 corredor</span></label>
+      <label><input type="checkbox" id="c14"><span>as limitações: a/0010 a 94% mesmo com 3600 s, preenchimento aproximado durante a busca, vizinhança de 1 corredor</span></label>
       <label><input type="checkbox" id="c15"><span>a complexidade de um fill e de uma iteração do VND</span></label>
       <label><input type="checkbox" id="c16"><span>como o grupo garante que nenhuma solução entregue é infactível</span></label>
     </div>
@@ -196,7 +197,7 @@ s.a.  LB ≤ Σ_o u_o·x_o ≤ UB                       (tamanho da onda)
       <div class="card"><h3>ILS</h3><p>Iterated Local Search tem quatro peças: solução inicial, busca local, perturbação e critério de aceitação. A perturbação precisa ser forte o bastante para sair do vale atual e fraca o bastante para não virar reinício aleatório; a calibração mostrou isso (força 4 piorou).</p></div>
       <div class="card"><h3>PLI e limite dual</h3><p>Programação Linear Inteira resolve por branch-and-bound: relaxa a integralidade, ramifica e poda. O solver mantém a melhor solução (primal) e um limite do melhor valor possível (dual); quando eles se encontram, o ótimo está provado.</p></div>
       <div class="card"><h3>Dinkelbach</h3><p>Transforma o objetivo fracionário N/D numa sequência de problemas lineares: para uma razão λ, resolve F(λ) = max (N − λ·D). Se F(λ) &gt; 0, achou solução com razão maior e atualiza λ; se F(λ) = 0, nenhuma razão maior existe e λ é o ótimo.</p></div>
-      <div class="card"><h3>Mochila</h3><p>Escolher itens com valor e peso sem passar da capacidade. Aqui, cada pedido "pesa" em vários itens ao mesmo tempo (uma capacidade por item, mais o UB). A gulosa por prioridade é a aproximação usada.</p></div>
+      <div class="card"><h3>Mochila</h3><p>Escolher itens com valor e peso sem passar da capacidade. Aqui, cada pedido "pesa" em vários itens ao mesmo tempo (uma capacidade por item, mais o UB). Durante a busca, a gulosa por prioridade é a aproximação usada; no fim, o refinamento resolve essa mochila de forma exata com o HiGHS.</p></div>
       <div class="card"><h3>Poda por limite superior</h3><p>Se o melhor valor possível de um ramo (aqui UB/k) não supera a melhor solução já conhecida, o ramo é descartado sem ser avaliado. É a mesma ideia do branch-and-bound.</p></div>
       <div class="card"><h3>Reprodutibilidade</h3><p>Todo sorteio usa <code>random.Random(seed)</code>. Com a mesma semente, a mesma instância e o mesmo tempo de CPU suficiente, o resultado se repete. A rodada final usou semente 0.</p></div>
     </div>
@@ -271,9 +272,21 @@ s.a.  LB ≤ Σ_o u_o·x_o ≤ UB                       (tamanho da onda)
     </article>
 
     <article class="comp">
-      <header><b>Scripts</b><span>solve.py · evaluate.py · calibrate_ils.py · compare_exact.py</span></header>
+      <header><b>refine(inst, solution, time_limit)</b><span>wop/refine.py · issue #7 · Milena · Rafaela</span></header>
+      <div class="grid">
+        <div class="k">Ideia</div><div>Com os corredores da solução fixos, o denominador do objetivo é constante. Então maximizar a razão é o mesmo que maximizar as unidades, e o objetivo fica linear: não precisa de Dinkelbach.</div>
+        <div class="k">Modelo</div><div><code>max Σ u_o x_o</code>, uma coluna binária por pedido que cabe sozinho no estoque dos corredores e no UB. Linhas: uma por item (demanda ≤ estoque somado dos corredores fixos) e a das unidades (LB a UB). É uma mochila multidimensional, sem variável de corredor.</div>
+        <div class="k">Garantias</div><div>Os pedidos atuais entram como ponto de partida (<code>setSolution</code>). A nova solução só é devolvida se for factível e estritamente melhor; senão, volta a original. Os corredores nunca mudam.</div>
+        <div class="k">Números</div><div>14 de 50 soluções melhoraram (x/0004 de 200,25 para 202,75, igual à referência; b/0011 de 889,6 para 891,5). Leva 1,2 s nas 50 instâncias, no máximo 0,09 s cada, e o HiGHS provou o ótimo em todas.</div>
+        <div class="k">Conclusão</div><div>Para os corredores entregues, os pedidos já são os melhores possíveis. O que ainda falta para a referência vem da escolha dos corredores, não do preenchimento.</div>
+      </div>
+    </article>
+
+    <article class="comp">
+      <header><b>Scripts</b><span>solve.py · evaluate.py · refine_solutions.py · calibrate_ils.py · compare_exact.py</span></header>
       <div class="grid">
         <div class="k">solve.py</div><div>Roda um solver numa instância ou conjunto, imprime OK ou INF e grava. Com <code>--keep-best</code> só sobrescreve se a nova for factível e melhor. Registra solver, semente, limite e tempo em <code>solutions/tempos.csv</code>.</div>
+        <div class="k">refine_solutions.py</div><div>Aplica o <code>refine</code> a cada solução de <code>solutions/</code> e grava só as melhores, com a regra do <code>--keep-best</code>. Atualiza a linha em <code>tempos.csv</code> somando o tempo do refinamento (solver <code>ils+refine</code>).</div>
         <div class="k">evaluate.py</div><div>Valida tudo com o checker oficial e gera <code>results/resultados.csv</code> com a % da referência e o resumo por conjunto.</div>
         <div class="k">calibrate_ils.py</div><div>5 configurações × 23 instâncias × 60 s (cerca de 1 h 40 min).</div>
         <div class="k">compare_exact.py</div><div>ILS e PLI com o mesmo tempo nas 23 instâncias (cerca de 5 h com 600 s).</div>
@@ -290,20 +303,21 @@ s.a.  LB ≤ Σ_o u_o·x_o ≤ UB                       (tamanho da onda)
         <tr><td>Instâncias</td><td class="r">50 (a: 20, b: 15, x: 15)</td></tr>
         <tr><td>Maior instância</td><td class="r">68.064 pedidos, 483 corredores (conjunto x)</td></tr>
         <tr><td>Soluções factíveis</td><td class="r">50 de 50</td></tr>
-        <tr><td>Média da % da referência</td><td class="r">a 99,52 · b 99,41 · x 99,09 · geral 99,36</td></tr>
-        <tr><td>Soma dos objetivos / soma das referências</td><td class="r">17.661,29 / 17.781,59 = 99,32%</td></tr>
-        <tr><td>Iguais ao melhor conhecido</td><td class="r">24 de 50</td></tr>
+        <tr><td>Média da % da referência</td><td class="r">a 99,53 · b 99,45 · x 99,23 · geral 99,41</td></tr>
+        <tr><td>Soma dos objetivos / soma das referências</td><td class="r">17.671,55 / 17.781,59 = 99,38%</td></tr>
+        <tr><td>Iguais ao melhor conhecido</td><td class="r">28 de 50</td></tr>
         <tr><td>Pior instância</td><td class="r">a/0010: 16,04 contra 17,11 (93,72%)</td></tr>
-        <tr><td>Evolução (média % ref.)</td><td class="r">baseline 7 a 12 · gulosa 90 a 97 · ILS 99</td></tr>
+        <tr><td>Evolução (média % ref.)</td><td class="r">baseline 7 a 12 · gulosa 90 a 97 · ILS + refinamento 99</td></tr>
         <tr><td>Busca local no conjunto a (60 s)</td><td class="r">gulosa 89,9 · first 94,2 · best 94,6</td></tr>
         <tr><td>Calibração (23 inst., 60 s)</td><td class="r">VND 95,05 · ILS escolhido 98,22</td></tr>
         <tr><td>Rodada final</td><td class="r">600 s/inst., semente 0, cerca de 8 h 20 min</td></tr>
         <tr><td>Melhoradas pelo ILS na rodada final</td><td class="r">37 (13 mantiveram a da gulosa)</td></tr>
         <tr><td>Rodadas estendidas (#18)</td><td class="r">3600 s em 6 inst.; melhoraram a/0010 (89,41 → 93,72) e b/0015 (97,47 → 98,43)</td></tr>
+        <tr><td>Refinamento com PLI (#7)</td><td class="r">14 de 50 melhoradas; 1,2 s nas 50; ótimo provado em todas</td></tr>
         <tr><td>Ganho do fill incremental</td><td class="r">17 vezes (x/0014) e 23 vezes (b/0011)</td></tr>
         <tr><td>PLI provou o ótimo</td><td class="r">18 de 23; soluções entregues batem 16</td></tr>
         <tr><td>Onde o PLI não provou</td><td class="r">ILS melhor em 4 de 5</td></tr>
-        <tr><td>Testes automáticos</td><td class="r">49, todos passando</td></tr>
+        <tr><td>Testes automáticos</td><td class="r">61, todos passando</td></tr>
         <tr><td>Parâmetros</td><td class="r">32 cand. (gulosa) · 30 (VND) · strength 2 · alpha 0,3 · até 4 mudanças (incremental)</td></tr>
       </tbody>
     </table></div>
@@ -316,6 +330,7 @@ s.a.  LB ≤ Σ_o u_o·x_o ≤ UB                       (tamanho da onda)
     <div class="qa">
       <details><summary>Qual é o modelo matemático?<span class="who">Aira</span></summary><div class="ans"><p>x_o binária para cada pedido, y_a binária para cada corredor. Maximiza Σ u_o x_o / Σ y_a, sujeito a LB ≤ Σ u_o x_o ≤ UB, à demanda de cada item não passar do estoque dos corredores visitados e a pelo menos um corredor.</p></div></details>
       <details><summary>Por que não resolver direto com um solver de PLI?<span class="who">Aira</span></summary><div class="ans"><p>Porque o objetivo é uma <strong>fração</strong> de variáveis, logo não é linear. Dá para contornar com Dinkelbach, que foi o que fizemos para comparar. Mesmo assim, nas instâncias grandes o modelo tem dezenas de milhares de variáveis binárias e de restrições de item, e o PLI não termina em 600 s. Nas 5 instâncias em que ele não provou o ótimo, o ILS foi melhor em 4.</p></div></details>
+      <details><summary>O que o refinamento com PLI acrescenta?<span class="who">Milena · Rafaela</span></summary><div class="ans"><p>Com os corredores fixos, o denominador do objetivo é constante, então o problema vira uma mochila multidimensional linear (maximizar unidades com estoque por item e LB/UB), que o HiGHS resolve de forma exata. Aplicado às soluções finais, melhorou 14 de 50 em 1,2 s no total e provou o ótimo em todas. Isso mostra que, para os corredores entregues, os pedidos já são os melhores; a diferença que sobra para a referência está na escolha dos corredores.</p></div></details>
       <details><summary>Por que buscar sobre os corredores e não sobre os pedidos?<span class="who">Rafaela</span></summary><div class="ans"><p>São no máximo 483 corredores contra até 68 mil pedidos. Fixados os corredores, o estoque fica fixo e escolher pedidos vira uma mochila que uma gulosa resolve rápido. Além disso, o denominador do objetivo é exatamente o número de corredores, então mexer neles muda o objetivo de forma direta.</p></div></details>
       <details><summary>Qual a complexidade de um fill?<span class="who">Rafaela</span></summary><div class="ans"><p>Do zero: somar o estoque dos corredores escolhidos e percorrer todos os pedidos uma vez, checando os itens de cada um, ou seja, O(nº de itens + S_A + S_P). A ordenação por prioridade, O(P log P), é feita uma vez no construtor. O incremental só olha os itens dos corredores que mudaram e os pedidos que usam esses itens, e na prática foi 17 a 23 vezes mais rápido.</p></div></details>
       <details><summary>Por que "mais unidades primeiro"?<span class="who">Rafaela</span></summary><div class="ans"><p>Foi medido: entre três critérios em 1.000 conjuntos sorteados, ele empatou no maior objetivo médio (90,75) e passou no teste da instância 20. O critério de item escasso teve 90,49 e falhou nesse teste. Intuição: pedidos grandes enchem a onda com menos disputa, e o objetivo é unidades.</p></div></details>
@@ -328,18 +343,18 @@ s.a.  LB ≤ Σ_o u_o·x_o ≤ UB                       (tamanho da onda)
       <details><summary>Como escolheram os parâmetros do ILS?<span class="who">Graziela</span></summary><div class="ans"><p>Calibração com 23 instâncias (todo o conjunto a e três do b), 60 s cada, variando um parâmetro por vez: força 1, 2 e 4, e aceitar ou não soluções iguais. Força 2 com aceitação de iguais deu 98,22%, contra 95,05% da busca local pura. Força 4 caiu para 96,34%, porque a perturbação forte vira quase um reinício.</p></div></details>
       <details><summary>Por que aceitar soluções de mesmo valor?<span class="who">Graziela</span></summary><div class="ans"><p>O objetivo é uma razão de inteiros, então muitas soluções empatam. Aceitar iguais deixa a caminhada andar por esses platôs até achar uma saída. Na calibração, aceitar só melhoras deu 97,80% contra 98,22%.</p></div></details>
       <details><summary>Como o Dinkelbach prova que achou o ótimo?<span class="who">Aira</span></summary><div class="ans"><p>Para λ igual à melhor razão U*/K*, ele resolve max (U − λK). Se o máximo é 0, nenhuma solução tem razão maior que λ. Como U e K são inteiros, uma razão maior daria F ≥ 1/K*; então, se o limite dual do HiGHS fica abaixo de 0,5/K*, o ótimo está provado.</p></div></details>
-      <details><summary>Qual tempo vocês usaram? É justo comparar?<span class="who">Aira · Rafaela</span></summary><div class="ans"><p>600 s por instância, o tempo do desafio oficial, com semente 0. O professor liberou tempos maiores, desde que informados: as 6 instâncias mais fracas rodaram de novo com 3600 s, e duas melhoraram (a/0010 e b/0015). Cada solução tem o tempo registrado em <code>solutions/tempos.csv</code>. A comparação ILS x PLI usou o mesmo limite (600 s) para os dois.</p></div></details>
-      <details><summary>Como garantem que nenhuma solução é infactível?<span class="who">todos</span></summary><div class="ans"><p>O fill nunca passa do estoque nem do UB por construção; os solvers só aceitam soluções que atingem o LB; o <code>solve.py</code> com <code>--keep-best</code> só grava solução factível e melhor; e o <code>evaluate.py</code> confere tudo com o checker oficial, sem alterações. Resultado: 50 de 50 factíveis.</p></div></details>
-      <details><summary>Onde vocês ficaram mais longe da referência, e por quê?<span class="who">todos</span></summary><div class="ans"><p>Em a/0010, com 93,72% depois de 3600 s (eram 89,41% com 600 s). A solução usa 27 corredores; com tantos corredores, mexer em um por vez e olhar só 30 candidatos limita o alcance da busca, e o preenchimento guloso pode não escolher os melhores pedidos para aqueles corredores. O PLI achou 16,53 em 600 s, acima dos 16,04 do ILS, o que confirma que há espaço. Também em a/0013 e a/0014 o PLI provou ótimos um pouco acima do ILS.</p></div></details>
-      <details><summary>Quais são as limitações e o que fariam com mais tempo?<span class="who">todos</span></summary><div class="ans"><p>O preenchimento é aproximado; as vizinhanças mexem em um corredor por vez; os candidatos são limitados a 30 ou 32. Rodar mais tempo só ajudou onde o ILS ainda melhorava aos 600 s; nas instâncias x em que ele estagnou, o caminho seria outra semente ou uma perturbação mais forte. Com mais tempo de projeto: refinar com PLI os pedidos das soluções finais (issue #7) e usar as soluções do PLI onde ele foi melhor.</p></div></details>
-      <details><summary>Como dividiram o trabalho?<span class="who">todos</span></summary><div class="ans"><p>Uma issue por pessoa, com contratos de função combinados antes (<code>fill</code>, <code>construct</code>, <code>improve</code>), para trabalhar em paralelo: Rafaela no preenchimento (#1), Milena na gulosa (#2), Vitória na busca local (#3), Graziela no ILS e na calibração (#4) e Aira no PLI e na comparação (#6). Cada PR foi revisado antes de entrar em <code>development</code>.</p></div></details>
+      <details><summary>Qual tempo vocês usaram? É justo comparar?<span class="who">Aira · Rafaela</span></summary><div class="ans"><p>600 s por instância, o tempo do desafio oficial, com semente 0. O professor liberou tempos maiores, desde que informados: as 6 instâncias mais fracas rodaram de novo com 3600 s, e duas melhoraram (a/0010 e b/0015). Depois, o refinamento com PLI somou no máximo 0,09 s por instância. Cada solução tem o tempo registrado em <code>solutions/tempos.csv</code>. A comparação ILS x PLI usou o mesmo limite (600 s) para os dois.</p></div></details>
+      <details><summary>Como garantem que nenhuma solução é infactível?<span class="who">todos</span></summary><div class="ans"><p>O fill nunca passa do estoque nem do UB por construção; os solvers só aceitam soluções que atingem o LB; o <code>solve.py</code> com <code>--keep-best</code> e o <code>refine_solutions.py</code> só gravam solução factível e melhor; e o <code>evaluate.py</code> confere tudo com o checker oficial, sem alterações. Resultado: 50 de 50 factíveis.</p></div></details>
+      <details><summary>Onde vocês ficaram mais longe da referência, e por quê?<span class="who">todos</span></summary><div class="ans"><p>Em a/0010, com 93,72% depois de 3600 s (eram 89,41% com 600 s). A solução usa 27 corredores; com tantos corredores, mexer em um por vez e olhar só 30 candidatos limita o alcance da busca. O refinamento com PLI provou que os pedidos já são ótimos para esses corredores, então a perda está na escolha dos corredores. O PLI completo achou 16,53 em 600 s, acima dos 16,04 do ILS, o que confirma que há espaço. Também em a/0013 e a/0014 o PLI provou ótimos um pouco acima das soluções entregues, com outros corredores.</p></div></details>
+      <details><summary>Quais são as limitações e o que fariam com mais tempo?<span class="who">todos</span></summary><div class="ans"><p>Durante a busca o preenchimento é aproximado (só no fim o refinamento resolve os pedidos de forma exata); as vizinhanças mexem em um corredor por vez; os candidatos são limitados a 30 ou 32. Rodar mais tempo só ajudou onde o ILS ainda melhorava aos 600 s; nas instâncias x em que ele estagnou, o caminho seria outra semente ou uma perturbação mais forte. Com mais tempo de projeto: usar as soluções do PLI onde ele foi melhor (a/0010, a/0013 e a/0014).</p></div></details>
+      <details><summary>Como dividiram o trabalho?<span class="who">todos</span></summary><div class="ans"><p>Uma issue por pessoa, com contratos de função combinados antes (<code>fill</code>, <code>construct</code>, <code>improve</code>), para trabalhar em paralelo: Rafaela no preenchimento (#1), Milena na gulosa (#2), Vitória na busca local (#3), Graziela no ILS e na calibração (#4) e Aira no PLI e na comparação (#6). O refinamento com PLI (#7) foi feito pela Milena e concluído pela Rafaela. Cada PR foi revisado antes de entrar em <code>development</code>.</p></div></details>
     </div>
   </section>
 
   <section id="demo">
     <span class="aisle-tag" data-n="G07">Comandos</span>
     <h2>Se pedirem para rodar algo</h2>
-    <pre class="cmd"><span class="c"># testes (49 passam)</span>
+    <pre class="cmd"><span class="c"># testes (61 passam)</span>
 python -m pytest tests
 <span class="c"># resolver a menor instância com o ILS em 10 s, mostrando o progresso, sem tocar em solutions/</span>
 python solve.py --solver ils --dataset a --instance instance_0020 --time-limit 10 --out tmp -v
@@ -347,6 +362,8 @@ python solve.py --solver ils --dataset a --instance instance_0020 --time-limit 1
 python solve.py --solver exact --dataset a --instance instance_0020 --time-limit 10 --out tmp -v
 <span class="c"># validar uma solução entregue com o checker oficial</span>
 python tools/checker.py data/instances/a/instance_0001.txt solutions/a/instance_0001.txt
+<span class="c"># refinar com PLI os pedidos das soluções do conjunto a (só grava se melhorar)</span>
+python refine_solutions.py --dataset a --time-limit 60
 <span class="c"># avaliar as 50 soluções (gera results/resultados.csv)</span>
 python evaluate.py</pre>
   </section>
@@ -367,10 +384,11 @@ python evaluate.py</pre>
       <dt>Semente</dt><dd>Número que fixa a sequência de sorteios e torna a execução reproduzível.</dd>
       <dt>--keep-best</dt><dd>Opção do <code>solve.py</code> que só troca a solução gravada por outra factível e melhor.</dd>
       <dt>HiGHS</dt><dd>Solver de programação linear e inteira de código aberto, usado pelo pacote <code>highspy</code>.</dd>
+      <dt>Refinamento</dt><dd>Reotimização com PLI dos pedidos de uma solução, mantendo os corredores (<code>wop/refine.py</code>).</dd>
     </dl>
   </section>
 
-  <footer>SmartWave · material de estudo do grupo · dados do repositório em 24/11/2026.</footer>
+  <footer>SmartWave · material de estudo do grupo · dados do repositório em 26/11/2026.</footer>
 </div>
 
 <script>
