@@ -6,23 +6,30 @@ import pytest
 
 from wop import Instance, Solution
 from wop.refine import refine
+from wop.solvers.baseline import BaselineSolver
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-@pytest.fixture(scope="module", params=["instance_0001", "instance_0004"])
+@pytest.fixture(
+    scope="module",
+    params=["instance_0001", "instance_0002", "instance_0003", "instance_0004"],
+)
 def refinement(request: pytest.FixtureRequest) -> tuple[Instance, Solution, Solution]:
-    """Refina uma solução existente do dataset a.
+    """Refina a solução do baseline numa instância do dataset a.
+
+    Parte do baseline (e não de `solutions/`) porque ele visita todos os
+    corredores e escolhe os pedidos em ordem de índice, o que deixa espaço para
+    o refinamento melhorar (em a/instance_0004, por exemplo).
 
     Args:
         request: pedido do pytest com o nome da instância parametrizada.
 
     Returns:
-        Instância, solução original e solução refinada.
+        Instância, solução do baseline e solução refinada.
     """
-    name = request.param
-    inst = Instance.from_file(ROOT / "data" / "instances" / "a" / f"{name}.txt")
-    original = Solution.from_file(ROOT / "solutions" / "a" / f"{name}.txt")
+    inst = Instance.from_file(ROOT / "data" / "instances" / "a" / f"{request.param}.txt")
+    original = BaselineSolver().run(inst)
     return inst, original, refine(inst, original, time_limit=10)
 
 
