@@ -50,6 +50,7 @@ Como há poucos corredores e muitos pedidos, a busca é feita sobre os **corredo
 | Busca local VND | [`wop/solvers/local_search.py`](wop/solvers/local_search.py) | Remove, troca e adiciona corredores enquanto houver melhora | #3 |
 | ILS (*Iterated Local Search*) | [`wop/solvers/ils.py`](wop/solvers/ils.py) | Perturba a solução atual (retira corredores sorteados e adiciona um), aplica a busca local, aceita o resultado se não for pior e repete até o tempo acabar | #4 |
 | Comparação com PLI (opcional) | `wop/solvers/exact.py` | Método de Dinkelbach com HiGHS, para comparar com o ILS no mesmo tempo de execução | #6 |
+| Refinamento com PLI (opcional) | [`wop/refine.py`](wop/refine.py) | Mantém os corredores da solução final e escolhe de novo os pedidos com HiGHS, para coletar mais unidades | #7 |
 
 O tempo padrão é de 600 s por instância, o mesmo do desafio oficial. O professor confirmou que não há limite de tempo; rodadas mais longas são permitidas, desde que se registre o tempo usado em cada resultado.
 
@@ -64,7 +65,7 @@ Todas as camadas principais estão prontas e testadas: a leitura de instâncias 
 | Linguagem | **Python 3.13** | Todo o código, com a versão padronizada em [.python-version](.python-version). |
 | Validação oficial | **NumPy 2** e **checker.py** | O validador oficial do desafio, sem alterações, usado pelo [`evaluate.py`](evaluate.py). |
 | Testes | **pytest 8** | Testes automáticos em [`tests/`](tests/), com instâncias pequenas e resultados conhecidos. |
-| PLI | **HiGHS** (`highspy`) | Resolve o modelo exato no solver `exact` (método de Dinkelbach), usado para comparar com o ILS no mesmo tempo. |
+| PLI | **HiGHS** (`highspy`) | Resolve o modelo exato no solver `exact` (método de Dinkelbach), usado para comparar com o ILS no mesmo tempo, e o refinamento dos pedidos das soluções finais. |
 | Dados | Instâncias e referências oficiais | Os 3 conjuntos em [`data/instances/`](data/instances/) e os melhores valores conhecidos em [`data/best_objectives.csv`](data/best_objectives.csv). |
 
 As dependências estão em [requirements.txt](requirements.txt). A issue de apresentação (#5) acrescenta `matplotlib` quando for feita.
@@ -90,6 +91,7 @@ python -m pytest                  # todos os testes devem passar
 | `python evaluate.py` | Valida todas as soluções com o checker oficial e compara com as referências | [`results/resultados.csv`](results/resultados.csv) e resumo por conjunto |
 | `python tools/checker.py data/instances/a/instance_0001.txt solutions/a/instance_0001.txt` | Valida uma solução isolada com o checker oficial | Validade e valor do objetivo |
 | `python compare_exact.py --time-limit 600` | Compara ILS e PLI (`exact`) com o mesmo limite de tempo no conjunto a e em 3 instâncias do b | Tabela no terminal e [`results/comparacao_exata.csv`](results/comparacao_exata.csv) |
+| `python refine_solutions.py --time-limit 60` | Refina com PLI os pedidos de todas as soluções de `solutions/`, sem mudar os corredores, e grava só as melhores (mesma regra do `--keep-best`) | Soluções atualizadas e a linha delas em `tempos.csv` (solver `ils+refine`) |
 | `python calibrate_ils.py` | Calibra os parâmetros do ILS (`strength` e `accept_equal`) em 23 instâncias | Tabela comparativa no terminal |
 
 Os solvers disponíveis são `baseline` (só para testar o fluxo), `greedy`, `local_search`, `ils` e `exact` (PLI com Dinkelbach, que prova o ótimo nas instâncias pequenas). Durante o desenvolvimento, use `--time-limit` baixo (30 a 60 s) e uma pasta `--out` temporária, porque 600 s nas 50 instâncias levam cerca de 8 h. O `calibrate_ils.py` leva cerca de 1h40 (5 configurações, 23 instâncias, 60 s cada). O `compare_exact.py` com 600 s leva cerca de 5 h (23 instâncias; o ILS sempre usa o tempo todo e o PLI para antes quando prova o ótimo; a rodada registrada em `results/comparacao_exata.csv` levou 4 h 54 min).
@@ -108,12 +110,14 @@ Os solvers disponíveis são `baseline` (só para testar o fluxo), `greedy`, `lo
 │   ├── instance.py           leitura da instância
 │   ├── solution.py           solução: objetivo, validação e escrita
 │   ├── filling.py            escolha de pedidos para corredores fixos
+│   ├── refine.py             refinamento dos pedidos com PLI (corredores fixos)
 │   └── solvers/              baseline, gulosa, busca local e ILS
 ├── solutions/{a,b,x}/        soluções entregues
 ├── solutions/tempos.csv      execução (solver, semente, tempo) que gerou cada solução
 ├── results/                  tabelas geradas pelo evaluate.py
 ├── tests/                    testes (pytest)
 ├── solve.py                  roda um solver e grava as soluções
+├── refine_solutions.py       refina com PLI os pedidos das soluções entregues
 ├── calibrate_ils.py          calibra os parâmetros do ILS
 └── evaluate.py               valida com o checker oficial e compara com as referências
 ```
