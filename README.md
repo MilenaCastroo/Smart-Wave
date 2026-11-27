@@ -128,6 +128,7 @@ O trabalho é dividido em issues, uma por integrante, acompanhadas no quadro do 
 
 ## Documentação
 
+- [Slides da apresentação](docs/apresentacao/SmartWave-apresentacao.pdf)
 - [Enunciado do trabalho](docs/ENUNCIADO.md)
 - [Guia de contribuição](CONTRIBUTING.md)
 - [Instruções para o Claude Code](CLAUDE.md)
