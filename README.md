@@ -28,7 +28,7 @@
 
 O SmartWave é o trabalho final da disciplina de Análise e Projeto de Algoritmos. O nome traduz a ideia central do projeto: montar uma onda (*wave*) de pedidos de forma inteligente, coletando o máximo de unidades com o mínimo de deslocamento pelo armazém.
 
-O problema vem do desafio promovido pelo Mercado Livre em parceria com o Simpósio Brasileiro de Pesquisa Operacional (SBPO 2025). A nota do trabalho combina a qualidade das soluções, comparada entre os grupos da turma e com os valores de referência oficiais, e uma apresentação de 5 minutos. O enunciado completo está em [docs/ENUNCIADO.md](docs/ENUNCIADO.md).
+O problema vem do desafio promovido pelo Mercado Livre em parceria com o Simpósio Brasileiro de Pesquisa Operacional (SBPO 2025). A nota do trabalho combina a qualidade das soluções, comparada entre os grupos da turma e com os valores de referência oficiais, e uma apresentação de ao menos 10 minutos e de até 20 minutos. O enunciado completo está em [docs/ENUNCIADO.md](docs/ENUNCIADO.md).
 
 ## O problema
 

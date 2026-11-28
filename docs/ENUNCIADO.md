@@ -20,11 +20,11 @@ Os grupos deverão modelar e resolver instâncias do problema, buscando maximiza
 
 ## 3. Entregáveis e Apresentação
 
-A entrega final consiste no código-fonte, nos arquivos de solução das instâncias e em uma **apresentação síncrona de 5 minutos** por grupo, dividida rigidamente no seguinte formato:
+A entrega final consiste no código-fonte, nos arquivos de solução das instâncias e em uma **apresentação síncrona de ao menos 10 minutos e de até 20 minutos** por grupo, dividida rigidamente no seguinte formato:
 
-- **Minutos 0:00 a 2:00 (2 min) — Entendimento do Problema:**
+- **Minutos 0:00 a 5:00 (5 min): Entendimento do Problema:**
   - Explicação clara do problema de otimização, função objetivo e principais restrições consideradas. Se possível, utilizando transições e elementos gráficos para facilitar a compreensão.
-- **Minutos 2:00 a 5:00 (3 min) — Abordagem e Resultados:**
+- **Minutos 5:00 a 20:00 (15 min): Abordagem e Resultados:**
   - Apresentação da estratégia algorítmica utilizada (modelo exato, heurística, hibridização, etc.).
   - Apresentação comparativa dos resultados obtidos frente aos valores ótimos/de referência oficiais do desafio.
 
@@ -40,6 +40,6 @@ A avaliação será composta por duas frentes: **qualidade da solução computac
 
    - Soluções infactíveis (que violem restrições do `checker.py`) receberão pontuação zero na respectiva instância.
 2. **Apresentação e Defesa Técnica:**
-   - Domínio conceitual na explicação do problema (2 min).
-   - Clareza e rigor técnico na exposição da estratégia e discussão crítica dos resultados (3 min).
+   - Domínio conceitual na explicação do problema (5 min).
+   - Clareza e rigor técnico na exposição da estratégia e discussão crítica dos resultados (até 15 min).
    - Capacidade de responder as eventuais perguntas da banca (Prof. Marcelo e Diogo).
